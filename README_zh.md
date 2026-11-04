@@ -9,19 +9,19 @@
 
 链接： [GitHub](https://github.com/codertesla/wtf-commit) · [VS Marketplace](https://marketplace.visualstudio.com/items?itemName=CoderTesla.wtf-commit) · [Open VSX](https://open-vsx.org/extension/codertesla/wtf-commit) · [插件介绍页](https://codertesla.github.io/wtf-commit/)
 
-**一个快捷键：几秒内写完提交信息、完成提交、可选推送。**
+**按一下，规范提交直接落盘。**
 
-WTF Commit 读取你的 `git diff`，生成规范 Conventional Commit（如 `feat: add dark mode`），写入源代码管理输入框并在同一按键下直接 commit——开启 Auto Push 后连推送一起完成。不再为「提交信息写什么」卡壳，告别手打模板。
+WTF Commit 读取你的 `git diff`，即刻生成符合规范的约定式提交信息（如 `feat: add dark mode`），流式写入输入框并自动 Commit；开启 Auto Push 更可一键直推远程。零模板手打，无需离开键盘。
 
-**流程：** `git diff → ✨ 快捷键 → 生成信息 → commit →（可选）push`
+**流水线：** `git diff → ✨ 快捷键 → 流式生成 → 自动 commit →（可选）push`
 
-| | |
-|:--|:--|
-| ⚡ **约 1 分钟配置** | 粘贴一次自己的 API Key（默认 DeepSeek，免订阅、国内直连） |
-| 🎁 **OpenCode Go（可选）** | 同一 Flash 模型——[订阅](https://opencode.ai/go?ref=J9E8732NMP)（$10/月，含 **$100/月** Flash 额度）后，提交计入 Go 额度 |
-| 🔑 **自带 Key，无锁定** | DeepSeek / OpenAI / Gemini / OpenRouter，或任意 OpenAI 兼容端点（Ollama、代理），无需订阅 |
-| 🚀 **一键流水线** | Auto Commit 默认开；开启 Auto Push 后一次快捷键「生成 → 提交 → 推送」 |
-| 🖥️ **全编辑器可用** | VS Code（Marketplace 自动更新）、Cursor、VSCodium、其他 Open VSX 编辑器。MIT 免费开源，持续维护 |
+| 维度 | 说明 |
+|:---|:---|
+| **即配即用** | 仅需粘贴一次 API Key。默认 DeepSeek，国内直连、免订阅按量付费 |
+| **无感闭环** | 默认自动 Commit；开启 Auto Push 即可单次按键走完「生成 → 提交 → 推送」 |
+| **零锁自由** | 自带 Key：支持 DeepSeek、OpenCode Go、Gemini、OpenAI 或本地 Ollama |
+| **双轨额度** | 既可用按量 API（低至每次 $0.0008），亦可计入 OpenCode Go 订阅额度 |
+| **全端适配** | 覆盖 VS Code、Cursor、VSCodium。开源透明，配置随编辑器漫游 |
 
 **已安装？** 直接看 [① 配置 AI](#-配置-ai只需一次)（约 1 分钟）→ [② 日常使用](#-日常使用每次提交)。
 
@@ -44,36 +44,36 @@ WTF Commit 读取你的 `git diff`，生成规范 Conventional Commit（如 `fea
    - 首次设置会出现向导：**我已有 Key，开始粘贴** 直接回车即可；还没有 Key 就选 **打开申请页** —— 浏览器打开后向导会留在原地，拿到 Key 回来继续粘贴就行。
    - 粘贴 Key 时输入框遮罩显示并带实时校验（能拦下复制不全、混入空格等明显错误）；保存成功后在状态栏回显掩码（如 **`sk-ab••••wxyz`**）方便核对。
    - 若设置的是**其他服务商**的 Key，会询问是否**切换 Provider**。
-3. 还没有 Key？[DeepSeek API keys](https://platform.deepseek.com/api_keys)（扩展内也可一键打开）。
+3. 获取 API Key：[DeepSeek API keys](https://platform.deepseek.com/api_keys)（扩展内也可一键打开）。
 
-> 以后要用别的服务商：在 Set API Key 里选 **选择其他服务商…**，或在设置里改 **Provider**。内置服务商请把 **Model** 留空。
+> 切换服务商：随时在 `Set API Key` 中选择 **选择其他服务商…**，或在设置面板中直接修改 **Provider**。使用内置服务商时请将 **Model** 留空。
 
 ## ② 日常使用（每次提交）
 
-**快捷键会做什么：** 优先使用**已暂存**的变更 → 若暂存区为空且开启 Auto Commit，则**自动 stage 工作区** → 生成约定式提交信息 → **自动 commit**（默认）→ **不 push**（Auto Push 默认关）。
+**执行逻辑：** 优先读取暂存区 (`staged`)；若暂存区为空且开启 Auto Commit，自动暂存工作区改动 → 生成约定式信息 → 自动 Commit（默认）→ 保持本地（Auto Push 默认关闭）。
 
-1. 改完代码（尽量先 stage）。
+1. 保存代码改动（推荐先 `git add` 目标文件）。
 2. 按下生成快捷键 — 提交信息流式写入输入框，默认直接 **commit**。
-3. 需要推远程时再 push — **Auto Push 默认关闭**。
+3. 需推送到远程时手动 push — **Auto Push 默认关闭**。
 
 **默认快捷键：** `Cmd+Alt+G`（Mac）/ `Ctrl+Alt+G`（Windows/Linux）。
 
-**改成你顺手的键** — 快捷键完全可自定义。很多 Cursor 用户喜欢设置成 **连按两次 `Cmd+G` / `Ctrl+G`**：
+**自定义快捷键** — 快捷键完全可自由定制。许多 Cursor 用户偏好 **连按两次 `Cmd+G` / `Ctrl+G`**：
 
-1. 打开键盘快捷键（`Cmd+K Cmd+S` / `Ctrl+K Ctrl+S`）。
+1. 打开键盘快捷键设置（`Cmd+K Cmd+S` / `Ctrl+K Ctrl+S`）。
 2. 搜索 **`WTF Commit: Generate`**。
-3. 双击键位 → **连续按两次 `Cmd+G`**（Windows/Linux 为两次 `Ctrl+G`）→ 回车。
+3. 双击键位 → **连续按两次 `Cmd+G`**（Windows/Linux 连续按两次 `Ctrl+G`）→ 回车确认。
 
-**老手一键流（可选）：** 设置里打开 **Auto Push**。建议先保留 **Confirm Before Push**，等用熟了再关掉，即可一次快捷键走完「生成 → 提交 → 推送」。
+**全自动单键流（可选）：** 在设置中开启 **Auto Push**。建议初期保留 **Confirm Before Push**（推送前提示确认），熟悉后可彻底关闭确认，实现单次按键走完「生成 → 提交 → 推送」。
 
 其它入口：源代码管理标题栏的 ✨，或命令面板 → **`WTF Commit: Generate`**。
 
-> 只想生成提交信息、自己点提交？把 **Auto Commit** 关掉即可。
+> 若仅需生成提交信息并保留手动审查：将 **Auto Commit** 关闭即可。
 
-## 🆕 最新更新（v1.20.2）
+## 🆕 最新更新（v1.20.3）
 
-- **OpenCode Go 端点**：默认端点改用官方文档的 `/inference/go/openai/v1`；旧 `/zen/go/v1` 仍作为可用别名。
-- **文案准确性**：Go 额度改为 **$10 套餐每月 $100** 的 DeepSeek V4.1 Flash（4 倍活动已结束）；Gemini 免费层改为 15 RPM / 每日 500 次请求；设置页同步显示 OpenAI 默认 `gpt-6-luna`。
+- **文案准确性**：OpenCode Go 默认端点改用官方文档的 `/inference/go/openai/v1`；额度改述为 **$10 套餐每月 $100** 的 DeepSeek V4.1 Flash（4 倍活动已结束）；Gemini 免费层为 15 RPM / 每日 500 次请求；设置页同步显示 OpenAI 默认 `gpt-6-luna`。
+- **README 重构**：整体围绕「单次按键完成提交」重写，优势表改为带标签的对比表，模型选型改为按场景分点，替代原图标清单。
 
 > 完整历史见 [CHANGELOG](CHANGELOG.md)。
 
@@ -170,22 +170,20 @@ WTF Commit 读取你的 `git diff`，生成规范 Conventional Commit（如 `fea
 
 ### 提交信息场景如何选型
 
-生成 Git 提交信息对模型智能要求不高，不必使用前沿大模型。按 **场景需求**、**成本偏好** 和是否已有 API Key 选择即可：
+Git 提交信息生成追求高响应与规范格式，轻量快速模型即可获得最佳体验：
 
-**推荐选型路径：**
-
-1. 🎯 **国内直连 / 极简开箱（推荐）** 👉 **DeepSeek**（`deepseek-flash`）
-   - **默认服务商**；设置中 **Model** 留空。
-   - 免订阅、纯按量计费：国内网络可直连，支持微信/支付宝充值（无月租门槛，充 $5 可用大半年）。
-   - 扩展已自动关闭思考模式，生成极速，对中文与 Conventional Commits 格式理解精准。
-2. 🎁 **已有编程订阅 / 海外网络（推荐）** 👉 **OpenCode Go**（`deepseek-v4.1-flash`）
-   - 若已有或打算开通 [OpenCode Go](https://opencode.ai/go?ref=J9E8732NMP) 订阅：**Provider** 选 **OpenCode Go**，填入 Go Key。
-   - 全球多节点海外访问极稳，提交消耗计入 Go 额度——$10 的 Go 套餐每月含 **$100** 的 DeepSeek V4.1 Flash 额度（Go Plus 为 **$200**）。
-3. 🆓 **零成本白嫖** 👉 **Gemini**（`gemini-3.5-flash-lite`）
-   - Google AI Studio 提供 15 RPM / 每日 500 次请求的免费层（按项目计）；使用 Google 原生 Interactions API，首字延迟秒级响应。
-4. 🔑 **已有官方 API Key** 👉 **OpenAI**（`gpt-6-luna`）
-   - 适合简短的提交信息任务；扩展将推理强度设为 `none` 以降低延迟和成本。
-5. 🧪 **零门槛尝鲜 / 自定义端点** 👉 **OpenRouter**（`openrouter/free` 免费试用）或 **Custom**（本地 Ollama、MiMo、GLM、企业网关等）。
+- **国内直连 · 开箱即用（默认推荐）** → **DeepSeek** (`deepseek-flash`)
+  - 默认服务商，免订阅、无月租门槛，支持微信/支付宝按量充值（单次约 $0.0008）。
+  - 原生关闭长思考模式，极速响应，对中文与 Conventional Commits 格式理解精准。
+- **订阅配额 · 海外加速（推荐）** → **OpenCode Go** (`deepseek-v4.1-flash`)
+  - 已有或计划订阅 [OpenCode Go](https://opencode.ai/go?ref=J9E8732NMP) 的开发者首选。
+  - 全球多节点极速稳定，提交消耗直接抵扣 Go 月度额度（$10 套餐每月含 **$100** 的 DeepSeek V4.1 Flash 额度）。
+- **零账单 · 官方配额** → **Gemini** (`gemini-3.5-flash-lite`)
+  - Google AI Studio 提供 15 RPM / 每日 500 次请求的免费层；使用 Google 原生 Interactions API，首字秒出。
+- **官方生态 · 极简低耗** → **OpenAI** (`gpt-6-luna`)
+  - 适合已有 OpenAI 官方 Key 的用户。自动将推理强度设为 `none`，兼顾低延迟与极低 token 消耗。
+- **私有部署 · 自定义网关** → **Custom** 或 **OpenRouter**
+  - 支持本地 Ollama、局域网模型，或通过 OpenRouter (`openrouter/free`) 零门槛尝鲜。
 
 **DeepSeek 与 OpenCode Go（同一模型）：** DeepSeek 使用 `deepseek-flash`，Go 文档列出 `deepseek-v4.1-flash`；两者均指向 V4.1 Flash，标价相同（闲时输入 **$0.15** / 输出 **$0.60**，高峰输入 **$0.30** / 输出 **$1.20** / 百万 tokens）。Go 订阅价为 **$10/月**，含每月 **$100** 的 DeepSeek V4.1 Flash 额度（Go Plus **$40/月** → **$200/月**），约为订阅价的 10 倍等值用量（见 [Go 定价](https://opencode.ai/docs/zh-cn/go)，额度可能调整）。没有订阅、用量较轻时可比较按量价格——DeepSeek 免订阅且国内可直连，Go 则必须订阅（面向国际用户）；已有 Go 订阅时，提交计入其额度。
 

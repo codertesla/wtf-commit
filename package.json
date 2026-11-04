@@ -2,7 +2,7 @@
   "name": "wtf-commit",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "1.20.2",
+  "version": "1.20.3",
   "license": "MIT",
   "publisher": "codertesla",
   "icon": "icon.png",

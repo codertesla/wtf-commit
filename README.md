@@ -9,19 +9,19 @@ English | [简体中文](README_zh.md)
 
 Links: [GitHub](https://github.com/codertesla/wtf-commit) · [VS Marketplace](https://marketplace.visualstudio.com/items?itemName=CoderTesla.wtf-commit) · [Open VSX](https://open-vsx.org/extension/codertesla/wtf-commit) · [Website](https://codertesla.github.io/wtf-commit/)
 
-**One shortcut. Your commit message is written, committed, and pushed — in seconds.**
+**One keystroke. Clean commits, straight to git.**
 
-WTF Commit reads your `git diff`, writes a clear Conventional Commit (e.g. `feat: add dark mode`), fills the Source Control box, and commits in the same keystroke — push too, once you enable Auto Push. No pausing to phrase a message, no boilerplate.
+WTF Commit reads your `git diff`, streams a conventional commit message into Source Control, and commits on the spot. Turn on Auto Push to ship upstream in the same stroke. Zero boilerplate, zero context switching.
 
-**Flow:** `git diff → ✨ shortcut → message → commit → (optional) push`
+**Pipeline:** `git diff → ✨ shortcut → stream message → auto commit → (optional) push`
 
-| | |
-|:--|:--|
-| ⚡ **~1 min setup** | Paste your own API key once (DeepSeek by default — no subscription, direct access from mainland China) |
-| 🎁 **OpenCode Go (optional)** | Same Flash model — [subscribe](https://opencode.ai/go?ref=J9E8732NMP) ($10/mo, **$100/mo** Flash allowance), then commits draw from your Go allowance |
-| 🔑 **No lock-in** | DeepSeek / OpenAI / Gemini / OpenRouter, or any OpenAI-compatible endpoint (Ollama, proxies). No subscription required |
-| 🚀 **One-keystroke pipeline** | Auto Commit on by default; enable Auto Push for generate → commit → push in one shot |
-| 🖥️ **Works everywhere** | VS Code (Marketplace auto-update), Cursor, VSCodium, other Open VSX editors. MIT, free, actively maintained |
+| Feature | Highlight |
+|:---|:---|
+| **Zero friction** | Paste an API key once. DeepSeek by default — direct access, pay-as-you-go, no subscription |
+| **Full pipeline** | Auto Commit on by default; enable Auto Push to generate, commit, and push in a single stroke |
+| **No lock-in** | Bring your own key: DeepSeek, OpenCode Go, Gemini, OpenAI, OpenRouter, or local Ollama |
+| **Dual allowances** | Pay per commit (~$0.0008 each) or draw from your OpenCode Go subscription allowance |
+| **Cross-editor** | Works on VS Code, Cursor, and VSCodium. Open source, MIT licensed, settings roam freely |
 
 **Already installed?** Skip ahead: [① Configure AI](#-configure-ai-once) (~1 min) → [② Daily use](#-daily-use-every-commit).
 
@@ -44,36 +44,36 @@ Defaults are enough: **Provider = DeepSeek**. You only need a key.
    - First-time setup shows a small wizard: press Enter on **Paste API Key now**, or pick **Open {provider} key page** — the wizard stays open while the browser opens, so you can come back and paste once you have a key.
    - Pasting is masked with live paste-error checks; on success the status bar echoes the masked key (e.g. **`sk-ab••••wxyz`**) so you can verify what was stored.
    - A key saved for another provider asks whether to **Switch Provider**.
-3. Need a key? [DeepSeek API keys](https://platform.deepseek.com/api_keys) (linked from the extension too).
+3. Get an API key: [DeepSeek API keys](https://platform.deepseek.com/api_keys) (also accessible directly inside the extension).
 
-> Want another provider later? In Set API Key choose **Choose another provider…**, or change **Provider** in Settings. Leave **Model** empty for built-in defaults.
+> Switch providers anytime: run `Set API Key` and pick **Choose another provider…**, or change **Provider** in Settings. Leave **Model** empty to use provider defaults.
 
 ## ② Daily use (every commit)
 
-**What the shortcut does:** prefers **staged** changes → if nothing is staged and Auto Commit is on, **stages your working tree** → generates a Conventional Commit → **commits** (default) → does **not** push (Auto Push off).
+**Execution flow:** Prefers staged changes (`staged`). If the index is clean and Auto Commit is enabled, automatically stages modified files → generates conventional commit → commits locally (default) → stays local (Auto Push is off by default).
 
-1. Make your code changes (stage when you can).
-2. Press the generate shortcut — the message streams in, then **commits by default**.
-3. Push yourself when ready — **Auto Push is off by default**.
+1. Make your code changes (staging target files beforehand is recommended).
+2. Press the shortcut — your commit message streams in live and commits automatically.
+3. Push to remote when ready — **Auto Push is off by default**.
 
 **Default shortcut:** `Cmd+Alt+G` (Mac) / `Ctrl+Alt+G` (Windows/Linux).
 
-**Make it yours** — the binding is fully customizable. A popular Cursor-style habit is a **double press** of `Cmd+G` / `Ctrl+G` (chord):
+**Custom shortcut** — The keybinding is completely customizable. A favorite among Cursor users is a **double tap on `Cmd+G` / `Ctrl+G`**:
 
 1. Open Keyboard Shortcuts (`Cmd+K Cmd+S` / `Ctrl+K Ctrl+S`).
-2. Search **`WTF Commit: Generate`**.
-3. Double-click the keybinding → press **`Cmd+G` twice** (or `Ctrl+G` twice on Windows/Linux) → Enter.
+2. Search for **`WTF Commit: Generate`**.
+3. Double-click the entry → press **`Cmd+G` twice** (or `Ctrl+G` twice on Windows/Linux) → press Enter.
 
-**One-keystroke power flow (optional):** Settings → enable **Auto Push**. Leave **Confirm Before Push** on until you trust it; turn that confirm off only when you want a zero-dialog generate → commit → push flow.
+**Zero-dialog power pipeline (optional):** Enable **Auto Push** in Settings. Keep **Confirm Before Push** turned on initially; turn it off when you're ready for an uninterrupted generate → commit → push flow.
 
-Other triggers: ✨ on the Source Control title bar, or Command Palette → **`WTF Commit: Generate`**.
+Other triggers: ✨ in the Source Control title bar, or Command Palette → **`WTF Commit: Generate`**.
 
-> Prefer review-only? Turn **Auto Commit** off — the message stays in Source Control for you to edit and commit manually.
+> Want to review before committing? Turn off **Auto Commit** — the message will stay in the input box for manual edits.
 
-## 🆕 Latest (v1.20.2)
+## 🆕 Latest (v1.20.3)
 
-- **OpenCode Go endpoint**: The default now uses the documented `/inference/go/openai/v1` path; the older `/zen/go/v1` remains a working alias.
-- **Docs accuracy**: Go's allowance is now described as **$100/mo** of DeepSeek V4.1 Flash on the $10 plan (the 4× promo is retired), Gemini's free tier is stated as 15 RPM / 500 requests per day, and Settings shows OpenAI's `gpt-6-luna` default.
+- **Docs accuracy**: OpenCode Go now defaults to the documented `/inference/go/openai/v1` path, its allowance is stated as **$100/mo** of DeepSeek V4.1 Flash on the $10 plan (the 4× promo is retired), Gemini's free tier is 15 RPM / 500 requests per day, and Settings shows OpenAI's `gpt-6-luna` default.
+- **README refresh**: This page was rewritten around the single-keystroke workflow, with a labeled comparison table and scenario-first model guidance instead of an icon list.
 
 > See [CHANGELOG](CHANGELOG.md) for full history.
 
@@ -170,21 +170,20 @@ If you want the AI to use a specific language (e.g., French, Cantonese, or Emoji
 
 ### Choosing a model for commit messages
 
-Generating a commit message is a lightweight task — you don't need a frontier model. Pick based on your **use case**, **cost preference**, and whether you already have an API key:
+Commit message generation prioritizes rapid response times and consistent formatting — lightweight models deliver the sharpest experience:
 
-**Recommended path:**
-
-1. 🎯 **Out-of-the-box / Pay-as-you-go (Recommended)** 👉 **DeepSeek** (`deepseek-flash`)
-   - **Default Provider**; leave **Model** empty.
-   - True pay-as-you-go with no subscription barrier and direct access from mainland China (Alipay / WeChat Pay top-up). Fast, high quality, and thinking mode is disabled automatically for sub-second responses.
-2. 🎁 **Existing Coding Sub / Global Access (Recommended)** 👉 **OpenCode Go** (`deepseek-v4.1-flash`)
-   - **Recommended** if you already have (or want) an [OpenCode Go](https://opencode.ai/go?ref=J9E8732NMP) subscription: set **Provider** to **OpenCode Go**, paste the Go API key.
-   - Low-latency global endpoints; commits draw from your Go allowance — **$100/mo** of DeepSeek V4.1 Flash on the $10 Go plan (Go Plus: **$200/mo**).
-3. 🆓 **Zero Cost / Free Tier** 👉 **Gemini** (`gemini-3.5-flash-lite`)
-   - Google AI Studio provides a generous free tier (15 RPM / 500 requests per day, per project). Uses native Interactions API with `minimal` thinking for instant responses.
-4. 🔑 **OpenAI Key Holders** 👉 **OpenAI** (`gpt-6-luna`)
-   - Low-cost model for focused tasks, configured without reasoning for short commit messages.
-5. 🧪 **Zero-Setup Trial / Self-Hosted** 👉 **OpenRouter** (`openrouter/free` trial) or **Custom** (local Ollama, MiMo, GLM, enterprise proxies).
+- **Direct Access · Zero Friction (Default)** → **DeepSeek** (`deepseek-flash`)
+  - Default provider: pay-as-you-go with no subscription requirement (~$0.0008 per commit).
+  - Extended thinking is disabled out of the box for fast, accurate conventional commit output.
+- **Subscription Quota · Global Routing** → **OpenCode Go** (`deepseek-v4.1-flash`)
+  - Ideal for developers already on an [OpenCode Go](https://opencode.ai/go?ref=J9E8732NMP) subscription.
+  - Low-latency global endpoints; commits draw from your Go monthly allowance ($10 plan includes **$100/mo** Flash allowance).
+- **Free Quota · Official API** → **Gemini** (`gemini-3.5-flash-lite`)
+  - Google AI Studio provides 15 RPM / 500 requests per day for free; native Interactions REST API ensures instant responses.
+- **OpenAI Key Holders · Minimal Latency** → **OpenAI** (`gpt-6-luna`)
+  - Uses OpenAI's official endpoint with reasoning effort set to `none`, keeping token usage and latency low.
+- **Self-Hosted · Custom Gateway** → **Custom** or **OpenRouter**
+  - Seamless integration with local Ollama, LAN endpoints, or risk-free testing via `openrouter/free`.
 
 **DeepSeek vs OpenCode Go (same model):** DeepSeek uses `deepseek-flash`; Go documents `deepseek-v4.1-flash`. Both select V4.1 Flash and list the same rates (off-peak: **$0.15** input / **$0.60** output; peak: **$0.30** input / **$1.20** output per 1M tokens). Go costs **$10/mo** and includes a **$100/mo** DeepSeek V4.1 Flash allowance (Go Plus **$40/mo** → **$200/mo**), roughly 10× the subscription price in list-rate usage (see [Go pricing](https://opencode.ai/docs/go); allowances can change). For light use, note that DeepSeek needs no subscription at all and is reachable directly from mainland China, while Go is subscription-only and aimed at international users; compare pay-as-you-go prices when you do not already pay for Go, and if you do, commits draw from its allowance.
 

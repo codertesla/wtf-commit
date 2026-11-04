@@ -37,6 +37,7 @@ yarn.lock
 # Documentation & process (not needed in VSIX)
 UPDATEFLOW.md
 specs/**
+.workbuddy/**
 .DS_Store
 .git/**
 .gitignore

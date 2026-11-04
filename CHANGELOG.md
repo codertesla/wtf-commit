@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.3] - 2026-11-04
+### Changed
+- **README (EN/ZH) rewritten for positioning**: The hero headline, value table, daily-use section, and model-selection section now lead with "one keystroke, clean commits" rather than an emoji feature list. The hero table switched from an icon list to a labeled comparison (`即配即用 / 无感闭环 / 零锁自由 / 双轨额度 / 全端适配`) covering setup, pipeline, lock-in, allowance, and editor support.
+- **Model-selection guidance restructured**: The five numbered recommendations were flattened into five scenario-first bullets (direct access, subscription quota, free quota, OpenAI key holders, self-hosted / gateway). OpenCode Go, Gemini, OpenAI, and OpenRouter keep their existing claims and links; only the framing changed.
+- **Setup and usage wording tightened**: Provider switching, key acquisition, staging advice, custom keybindings, Auto Push / Confirm Before Push, and review-only flows were reworded for consistency in both languages.
+
+### Note
+- 1.20.2 was never published; its changes (OpenCode Go endpoint migration, Go/Gemini allowance corrections, `gpt-6-luna` settings copy) ship together with this release.
+
 ## [1.20.2] - 2026-11-04
 ### Changed
 - **OpenCode Go endpoint**: Built-in default base URL is now the documented `https://opencode.ai/inference/go/openai/v1` (the legacy `https://opencode.ai/zen/go/v1` path remains a working alias). README (EN/ZH) provider tables regenerate from the manifest.
