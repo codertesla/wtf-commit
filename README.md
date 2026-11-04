@@ -17,8 +17,8 @@ WTF Commit reads your `git diff`, writes a clear Conventional Commit (e.g. `feat
 
 | | |
 |:--|:--|
-| ⚡ **~1 min setup** | Paste your own API key once (DeepSeek by default) |
-| 🎁 **OpenCode Go (optional)** | Same Flash model — [subscribe](https://opencode.ai/go?ref=J9E8732NMP), then commits draw from your Go quota |
+| ⚡ **~1 min setup** | Paste your own API key once (DeepSeek by default — no subscription, direct access from mainland China) |
+| 🎁 **OpenCode Go (optional)** | Same Flash model — [subscribe](https://opencode.ai/go?ref=J9E8732NMP) ($10/mo, **$100/mo** Flash allowance), then commits draw from your Go allowance |
 | 🔑 **No lock-in** | DeepSeek / OpenAI / Gemini / OpenRouter, or any OpenAI-compatible endpoint (Ollama, proxies). No subscription required |
 | 🚀 **One-keystroke pipeline** | Auto Commit on by default; enable Auto Push for generate → commit → push in one shot |
 | 🖥️ **Works everywhere** | VS Code (Marketplace auto-update), Cursor, VSCodium, other Open VSX editors. MIT, free, actively maintained |
@@ -70,10 +70,10 @@ Other triggers: ✨ on the Source Control title bar, or Command Palette → **`W
 
 > Prefer review-only? Turn **Auto Commit** off — the message stays in Source Control for you to edit and commit manually.
 
-## 🆕 Latest (v1.20.1)
+## 🆕 Latest (v1.20.2)
 
-- **Cheaper OpenAI default**: OpenAI now uses `gpt-6-luna` with reasoning disabled for short commit messages.
-- **OpenCode Go model ID**: Its default now uses the documented `deepseek-v4.1-flash` ID.
+- **OpenCode Go endpoint**: The default now uses the documented `/inference/go/openai/v1` path; the older `/zen/go/v1` remains a working alias.
+- **Docs accuracy**: Go's allowance is now described as **$100/mo** of DeepSeek V4.1 Flash on the $10 plan (the 4× promo is retired), Gemini's free tier is stated as 15 RPM / 500 requests per day, and Settings shows OpenAI's `gpt-6-luna` default.
 
 > See [CHANGELOG](CHANGELOG.md) for full history.
 
@@ -139,7 +139,7 @@ If you want the AI to use a specific language (e.g., French, Cantonese, or Emoji
 
 | Term | Meaning |
 |------|---------|
-| **Default Provider** | **DeepSeek** — used on first install until you change **Provider** in settings. |
+| **Default Provider** | **DeepSeek** — used on first install until you change **Provider** in settings. Pure pay-as-you-go: no subscription needed, and it is reachable directly from mainland China (Alipay / WeChat Pay top-up). |
 | **Provider default** | Each built-in provider has its own default **Model** and **Base URL** (table below). Applies when that provider is **selected** and no **Provider Overrides** (or Custom Base URL/Model) are set. |
 | **Our recommendation** | Our picks for commit-message generation (see [Choosing a model](#choosing-a-model-for-commit-messages)) — DeepSeek and OpenCode Go are both recommended; this is **not** the same as the extension default provider. |
 
@@ -149,7 +149,7 @@ If you want the AI to use a specific language (e.g., French, Cantonese, or Emoji
 | Provider | Default Model | Default Base URL |
 |----------|---------------|-----------------|
 | **DeepSeek** | `deepseek-flash` | `https://api.deepseek.com` |
-| **OpenCode Go** | `deepseek-v4.1-flash` | `https://opencode.ai/zen/go/v1` |
+| **OpenCode Go** | `deepseek-v4.1-flash` | `https://opencode.ai/inference/go/openai/v1` |
 | **Gemini** | `gemini-3.5-flash-lite` | `https://generativelanguage.googleapis.com/v1beta` |
 | **OpenAI** | `gpt-6-luna` | `https://api.openai.com/v1` |
 | **OpenRouter** | `openrouter/free` | `https://openrouter.ai/api/v1` |
@@ -176,17 +176,17 @@ Generating a commit message is a lightweight task — you don't need a frontier 
 
 1. 🎯 **Out-of-the-box / Pay-as-you-go (Recommended)** 👉 **DeepSeek** (`deepseek-flash`)
    - **Default Provider**; leave **Model** empty.
-   - True pay-as-you-go with no subscription barrier. Fast, high quality, and thinking mode is disabled automatically for sub-second responses.
+   - True pay-as-you-go with no subscription barrier and direct access from mainland China (Alipay / WeChat Pay top-up). Fast, high quality, and thinking mode is disabled automatically for sub-second responses.
 2. 🎁 **Existing Coding Sub / Global Access (Recommended)** 👉 **OpenCode Go** (`deepseek-v4.1-flash`)
    - **Recommended** if you already have (or want) an [OpenCode Go](https://opencode.ai/go?ref=J9E8732NMP) subscription: set **Provider** to **OpenCode Go**, paste the Go API key.
-   - Low-latency global endpoints; commits draw from your Go quota. DeepSeek V4.1 Flash currently has a limited-time **4×** usage credit.
+   - Low-latency global endpoints; commits draw from your Go allowance — **$100/mo** of DeepSeek V4.1 Flash on the $10 Go plan (Go Plus: **$200/mo**).
 3. 🆓 **Zero Cost / Free Tier** 👉 **Gemini** (`gemini-3.5-flash-lite`)
-   - Google AI Studio provides a generous free tier (15 RPM / 1M tokens/day). Uses native Interactions API with `minimal` thinking for instant responses.
+   - Google AI Studio provides a generous free tier (15 RPM / 500 requests per day, per project). Uses native Interactions API with `minimal` thinking for instant responses.
 4. 🔑 **OpenAI Key Holders** 👉 **OpenAI** (`gpt-6-luna`)
    - Low-cost model for focused tasks, configured without reasoning for short commit messages.
 5. 🧪 **Zero-Setup Trial / Self-Hosted** 👉 **OpenRouter** (`openrouter/free` trial) or **Custom** (local Ollama, MiMo, GLM, enterprise proxies).
 
-**DeepSeek vs OpenCode Go (same model):** DeepSeek uses `deepseek-flash`; Go documents `deepseek-v4.1-flash`. Both select V4.1 Flash and list the same rates (off-peak: **$0.15** input / **$0.60** output; peak: **$0.30** input / **$1.20** output per 1M tokens). Go includes a **$10**/mo subscription quota. DeepSeek V4.1 Flash currently has a limited-time **4×** usage credit on Go (see [Go pricing](https://opencode.ai/docs/go); promo terms can change). For light use without an existing subscription, compare pay-as-you-go prices; if you already pay for Go, commits can use its quota.
+**DeepSeek vs OpenCode Go (same model):** DeepSeek uses `deepseek-flash`; Go documents `deepseek-v4.1-flash`. Both select V4.1 Flash and list the same rates (off-peak: **$0.15** input / **$0.60** output; peak: **$0.30** input / **$1.20** output per 1M tokens). Go costs **$10/mo** and includes a **$100/mo** DeepSeek V4.1 Flash allowance (Go Plus **$40/mo** → **$200/mo**), roughly 10× the subscription price in list-rate usage (see [Go pricing](https://opencode.ai/docs/go); allowances can change). For light use, note that DeepSeek needs no subscription at all and is reachable directly from mainland China, while Go is subscription-only and aimed at international users; compare pay-as-you-go prices when you do not already pay for Go, and if you do, commits draw from its allowance.
 
 **Pricing comparison** (USD per 1M tokens, cache-miss input; sources linked below):
 
@@ -194,19 +194,19 @@ Generating a commit message is a lightweight task — you don't need a frontier 
 |----------|-------|------:|-------:|--------------------:|-------|
 | **OpenRouter** | `openrouter/free` | $0 | $0 | ~$0 | Zero-cost trials; quality/latency vary |
 | **DeepSeek** | `deepseek-flash` | $0.15 / $0.30* | $0.60 / $1.20* | ~$0.0008 / ~$0.0017* | **Default** — V4.1 Flash pay-as-you-go; 50% off during off-peak |
-| **OpenCode Go** | `deepseek-v4.1-flash` | $0.15‡ / $0.30*‡ | $0.60‡ / $1.20*‡ | ~$0.0008‡ / ~$0 in quota | **Recommended** with Go sub — same list rates; V4.1 Flash currently **4×** usage credit (limited time) |
+| **OpenCode Go** | `deepseek-v4.1-flash` | $0.15‡ / $0.30*‡ | $0.60‡ / $1.20*‡ | ~$0.0008‡ / ~$0 in quota | **Recommended** with Go sub — same list rates; **$100/mo** V4.1 Flash allowance on the $10 plan |
 | **OpenAI** | `gpt-6-luna` | $0.10 | $0.50 | ~$0.0006 | OpenAI provider default; reasoning disabled |
 | **Gemini** | `gemini-3.5-flash-lite` | $0.30 | $2.50 | ~$0.0019 | Alternative; generous [free tier](https://ai.google.dev/gemini-api/docs/pricing) |
 
-* DeepSeek & OpenCode Go peak rates apply 01:00–04:00 and 06:00–10:00 UTC (Mon–Fri); all other times are off-peak (50% discount).
+* DeepSeek & OpenCode Go peak rates apply 01:00–04:00 and 06:00–10:00 UTC (Mon–Fri, excluding Chinese public holidays); all other times are off-peak (50% discount).
 
 † Rough estimate for **~5K input + 150 output tokens** (typical diff + commit message), no prompt cache. Actual cost depends on diff size, tokenization, and model output length.
 
-‡ OpenCode Go publishes the same Flash list rates as DeepSeek to meter subscription quota ([Go pricing](https://opencode.ai/docs/go)). DeepSeek V4.1 Flash currently has a limited-time **4×** usage credit; within the included credit, marginal cost for commits is effectively ~$0 until you hit Go limits.
+‡ OpenCode Go meters its monthly allowance using the same Flash list rates as DeepSeek ([Go pricing](https://opencode.ai/docs/go)). On the $10 Go plan the allowance is **$100/mo** of DeepSeek V4.1 Flash (Go Plus: $200/mo); within it, marginal cost for commits is effectively ~$0 until you hit Go limits.
 
 Official pricing pages: [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing) · [OpenCode Go](https://opencode.ai/docs/go) · [Gemini](https://ai.google.dev/gemini-api/docs/pricing) · [OpenAI](https://developers.openai.com/api/docs/pricing) · [OpenRouter](https://openrouter.ai/models)
 
-> OpenRouter **provider default** is `openrouter/free`.
+> OpenRouter **provider default** is `openrouter/free`. Free routes are rate-limited (≈20 RPM; ~50 requests/day, ~1,000/day after a one-time $10 credit purchase) and the underlying model rotates.
 
 > Gemini uses Google's native Interactions REST API (`/v1beta/interactions`), authenticates with the `x-goog-api-key` header, and uses the `minimal` thinking level to reduce latency for commit-message generation.
 

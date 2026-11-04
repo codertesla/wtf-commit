@@ -22,7 +22,7 @@ describe('resolveProviderConfig', () => {
     assert.deepStrictEqual(
       resolveProviderConfig({ provider: 'OpenCode Go' }),
       {
-        baseUrl: 'https://opencode.ai/zen/go/v1',
+        baseUrl: 'https://opencode.ai/inference/go/openai/v1',
         model: 'deepseek-v4.1-flash',
       }
     );

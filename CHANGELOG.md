@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.2] - 2026-11-04
+### Changed
+- **OpenCode Go endpoint**: Built-in default base URL is now the documented `https://opencode.ai/inference/go/openai/v1` (the legacy `https://opencode.ai/zen/go/v1` path remains a working alias). README (EN/ZH) provider tables regenerate from the manifest.
+- **OpenCode Go allowance docs**: Replaced the retired "**4×** usage credit" claims with Go's current allowance — **$100/mo** of DeepSeek V4.1 Flash on the $10 plan (**$200/mo** on Go Plus $40), which is roughly 10× the subscription price in list-rate usage.
+- **Gemini free tier limits**: README (EN/ZH) now states 15 RPM / 500 requests per day (per project) instead of the unverified "1M tokens/day".
+- **Pricing footnotes**: DeepSeek / Go peak-hour windows now note that Chinese public holidays are excluded; the OpenRouter free router carries its rate limits (≈20 RPM, ~50 req/day, ~1,000/day after a $10 lifetime credit).
+- **Settings copy**: The Provider setting description now names OpenAI's `gpt-6-luna` default instead of the outdated `gpt-5.6-luna`.
+- **DeepSeek positioning copy**: README (EN/ZH) now states DeepSeek's no-subscription, mainland-China direct access in the hero table, the provider-defaults table, and the model-selection list; OpenCode Go's hero row shows its $10/mo price and $100/mo Flash allowance.
+
 ## [1.20.1] - 2026-09-23
 ### Changed
 - **OpenAI default model**: Use `gpt-6-luna` with `reasoning_effort: none` and the Chat Completions `max_completion_tokens` limit for short commit messages; update English and Chinese pricing guidance.

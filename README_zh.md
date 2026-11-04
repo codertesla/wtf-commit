@@ -17,8 +17,8 @@ WTF Commit 读取你的 `git diff`，生成规范 Conventional Commit（如 `fea
 
 | | |
 |:--|:--|
-| ⚡ **约 1 分钟配置** | 粘贴一次自己的 API Key（默认 DeepSeek） |
-| 🎁 **OpenCode Go（可选）** | 同一 Flash 模型——[订阅](https://opencode.ai/go?ref=J9E8732NMP)后，提交计入 Go 配额 |
+| ⚡ **约 1 分钟配置** | 粘贴一次自己的 API Key（默认 DeepSeek，免订阅、国内直连） |
+| 🎁 **OpenCode Go（可选）** | 同一 Flash 模型——[订阅](https://opencode.ai/go?ref=J9E8732NMP)（$10/月，含 **$100/月** Flash 额度）后，提交计入 Go 额度 |
 | 🔑 **自带 Key，无锁定** | DeepSeek / OpenAI / Gemini / OpenRouter，或任意 OpenAI 兼容端点（Ollama、代理），无需订阅 |
 | 🚀 **一键流水线** | Auto Commit 默认开；开启 Auto Push 后一次快捷键「生成 → 提交 → 推送」 |
 | 🖥️ **全编辑器可用** | VS Code（Marketplace 自动更新）、Cursor、VSCodium、其他 Open VSX 编辑器。MIT 免费开源，持续维护 |
@@ -70,10 +70,10 @@ WTF Commit 读取你的 `git diff`，生成规范 Conventional Commit（如 `fea
 
 > 只想生成提交信息、自己点提交？把 **Auto Commit** 关掉即可。
 
-## 🆕 最新更新（v1.20.1）
+## 🆕 最新更新（v1.20.2）
 
-- **OpenAI 默认模型更省钱**：改用 `gpt-6-luna`，生成简短提交信息时关闭推理。
-- **OpenCode Go 模型 ID**：默认改用其文档列出的 `deepseek-v4.1-flash`。
+- **OpenCode Go 端点**：默认端点改用官方文档的 `/inference/go/openai/v1`；旧 `/zen/go/v1` 仍作为可用别名。
+- **文案准确性**：Go 额度改为 **$10 套餐每月 $100** 的 DeepSeek V4.1 Flash（4 倍活动已结束）；Gemini 免费层改为 15 RPM / 每日 500 次请求；设置页同步显示 OpenAI 默认 `gpt-6-luna`。
 
 > 完整历史见 [CHANGELOG](CHANGELOG.md)。
 
@@ -139,7 +139,7 @@ WTF Commit 读取你的 `git diff`，生成规范 Conventional Commit（如 `fea
 
 | 术语 | 含义 |
 |------|------|
-| **默认服务商** | **DeepSeek** — 首次安装、设置里的 **Provider** 保持默认时使用。 |
+| **默认服务商** | **DeepSeek** — 首次安装、设置里的 **Provider** 保持默认时使用。纯按量付费：免订阅，国内网络可直连，支持微信/支付宝充值。 |
 | **服务商默认** | 每个内置 Provider 有各自的默认 **Model** 与 **Base URL**（见下表）。仅当该 Provider **被选中**，且未设置 **Provider Overrides**（或 Custom 的 Base URL/Model）时生效。 |
 | **我们的推荐** | 针对生成提交信息的场景做的推荐（见[如何选型](#提交信息场景如何选型)）— DeepSeek 与 OpenCode Go 都推荐；这和扩展的「默认服务商」不是同一个概念。 |
 
@@ -149,7 +149,7 @@ WTF Commit 读取你的 `git diff`，生成规范 Conventional Commit（如 `fea
 | 服务商 (Provider) | 默认模型 (Model) | 默认 Base URL |
 |----------|---------------|-----------------|
 | **DeepSeek** | `deepseek-flash` | `https://api.deepseek.com` |
-| **OpenCode Go** | `deepseek-v4.1-flash` | `https://opencode.ai/zen/go/v1` |
+| **OpenCode Go** | `deepseek-v4.1-flash` | `https://opencode.ai/inference/go/openai/v1` |
 | **Gemini** | `gemini-3.5-flash-lite` | `https://generativelanguage.googleapis.com/v1beta` |
 | **OpenAI** | `gpt-6-luna` | `https://api.openai.com/v1` |
 | **OpenRouter** | `openrouter/free` | `https://openrouter.ai/api/v1` |
@@ -176,18 +176,18 @@ WTF Commit 读取你的 `git diff`，生成规范 Conventional Commit（如 `fea
 
 1. 🎯 **国内直连 / 极简开箱（推荐）** 👉 **DeepSeek**（`deepseek-flash`）
    - **默认服务商**；设置中 **Model** 留空。
-   - 支持微信/支付宝充值、国内网络直连、纯按量计费（无月租门槛，充 $5 可用大半年）。
+   - 免订阅、纯按量计费：国内网络可直连，支持微信/支付宝充值（无月租门槛，充 $5 可用大半年）。
    - 扩展已自动关闭思考模式，生成极速，对中文与 Conventional Commits 格式理解精准。
 2. 🎁 **已有编程订阅 / 海外网络（推荐）** 👉 **OpenCode Go**（`deepseek-v4.1-flash`）
    - 若已有或打算开通 [OpenCode Go](https://opencode.ai/go?ref=J9E8732NMP) 订阅：**Provider** 选 **OpenCode Go**，填入 Go Key。
-   - 全球多节点海外访问极稳，提交消耗计入 Go 额度。DeepSeek V4.1 Flash 目前限时享受 **4 倍**使用额度。
+   - 全球多节点海外访问极稳，提交消耗计入 Go 额度——$10 的 Go 套餐每月含 **$100** 的 DeepSeek V4.1 Flash 额度（Go Plus 为 **$200**）。
 3. 🆓 **零成本白嫖** 👉 **Gemini**（`gemini-3.5-flash-lite`）
-   - Google AI Studio 提供 15 RPM / 1M TPD 慷慨免费层；使用 Google 原生 Interactions API，首字延迟秒级响应。
+   - Google AI Studio 提供 15 RPM / 每日 500 次请求的免费层（按项目计）；使用 Google 原生 Interactions API，首字延迟秒级响应。
 4. 🔑 **已有官方 API Key** 👉 **OpenAI**（`gpt-6-luna`）
    - 适合简短的提交信息任务；扩展将推理强度设为 `none` 以降低延迟和成本。
 5. 🧪 **零门槛尝鲜 / 自定义端点** 👉 **OpenRouter**（`openrouter/free` 免费试用）或 **Custom**（本地 Ollama、MiMo、GLM、企业网关等）。
 
-**DeepSeek 与 OpenCode Go（同一模型）：** DeepSeek 使用 `deepseek-flash`，Go 文档列出 `deepseek-v4.1-flash`；两者均指向 V4.1 Flash，标价相同（闲时输入 **$0.15** / 输出 **$0.60**，高峰输入 **$0.30** / 输出 **$1.20** / 百万 tokens）。Go 提供 **$10**/月的订阅额度，V4.1 Flash 目前还有临时 **4 倍**使用额度（见 [Go 定价](https://opencode.ai/docs/zh-cn/go)，活动可能调整）。没有现成订阅、用量较轻时可比较按量价格；已有 Go 订阅时，提交可使用其额度。
+**DeepSeek 与 OpenCode Go（同一模型）：** DeepSeek 使用 `deepseek-flash`，Go 文档列出 `deepseek-v4.1-flash`；两者均指向 V4.1 Flash，标价相同（闲时输入 **$0.15** / 输出 **$0.60**，高峰输入 **$0.30** / 输出 **$1.20** / 百万 tokens）。Go 订阅价为 **$10/月**，含每月 **$100** 的 DeepSeek V4.1 Flash 额度（Go Plus **$40/月** → **$200/月**），约为订阅价的 10 倍等值用量（见 [Go 定价](https://opencode.ai/docs/zh-cn/go)，额度可能调整）。没有订阅、用量较轻时可比较按量价格——DeepSeek 免订阅且国内可直连，Go 则必须订阅（面向国际用户）；已有 Go 订阅时，提交计入其额度。
 
 **价格对比**（美元 / 百万 tokens，输入按未命中缓存计价；来源见文末链接）：
 
@@ -195,19 +195,19 @@ WTF Commit 读取你的 `git diff`，生成规范 Conventional Commit（如 `fea
 |--------|------|-----:|-----:|------------:|------|
 | **OpenRouter** | `openrouter/free` | $0 | $0 | ~$0 | 零成本试用；质量与延迟不稳定 |
 | **DeepSeek** | `deepseek-flash` | $0.15 / $0.30* | $0.60 / $1.20* | ~$0.0008 / ~$0.0017* | **默认** — V4.1 Flash 按量付费；闲时享受 5 折优惠 |
-| **OpenCode Go** | `deepseek-v4.1-flash` | $0.15‡ / $0.30*‡ | $0.60‡ / $1.20*‡ | ~$0.0008‡ / 额度内约 $0 | **推荐**（已有 Go 时）— 标价相同；V4.1 Flash 目前限时 **4 倍**额度 |
+| **OpenCode Go** | `deepseek-v4.1-flash` | $0.15‡ / $0.30*‡ | $0.60‡ / $1.20*‡ | ~$0.0008‡ / 额度内约 $0 | **推荐**（已有 Go 时）— 标价相同；$10 套餐含 **$100/月** V4.1 Flash 额度 |
 | **OpenAI** | `gpt-6-luna` | $0.10 | $0.50 | ~$0.0006 | OpenAI 服务商默认；关闭推理 |
 | **Gemini** | `gemini-3.5-flash-lite` | $0.30 | $2.50 | ~$0.0019 | 备选；[免费额度](https://ai.google.dev/gemini-api/docs/pricing) 慷慨 |
 
-* DeepSeek 与 OpenCode Go 实行高峰/闲时阶梯计价（UTC 01:00–04:00 与 06:00–10:00，即北京时间工作日 09:00–12:00 与 14:00–18:00 为高峰，其余时段为闲时 5 折）。
+* DeepSeek 与 OpenCode Go 实行高峰/闲时阶梯计价（UTC 01:00–04:00 与 06:00–10:00，即北京时间工作日 09:00–12:00 与 14:00–18:00 为高峰，中国法定节假日除外；其余时段为闲时 5 折）。
 
 † 按 **约 5K 输入 + 150 输出 tokens** 估算，未计入缓存。实际成本取决于 diff 大小、分词及模型输出长度。
 
-‡ OpenCode Go 按与 DeepSeek 相同的 Flash 标价计量订阅额度（见 [Go 定价](https://opencode.ai/docs/zh-cn/go)）。DeepSeek V4.1 Flash 目前限时享受 **4 倍**使用额度；额度内，写提交信息的边际成本约等于 $0，直到用完 Go 额度。
+‡ OpenCode Go 按与 DeepSeek 相同的 Flash 标价计量每月额度（见 [Go 定价](https://opencode.ai/docs/zh-cn/go)）。$10 Go 套餐的 DeepSeek V4.1 Flash 额度为 **$100/月**（Go Plus 为 $200/月）；额度内，写提交信息的边际成本约等于 $0，直到用完 Go 额度。
 
 官方定价：[DeepSeek](https://api-docs.deepseek.com/quick_start/pricing) · [OpenCode Go](https://opencode.ai/docs/zh-cn/go) · [Gemini](https://ai.google.dev/gemini-api/docs/pricing) · [OpenAI](https://developers.openai.com/api/docs/pricing) · [OpenRouter](https://openrouter.ai/models)
 
-> OpenRouter 的**服务商默认**为 `openrouter/free`。
+> OpenRouter 的**服务商默认**为 `openrouter/free`。免费路由有速率限制（约 20 RPM；每日约 50 次请求，历史充值 $10 后每日约 1,000 次），且底层模型会轮换。
 
 > Gemini 使用 Google 原生 Interactions REST API（`/v1beta/interactions`），通过 `x-goog-api-key` 请求头认证，并将思考等级设为 `minimal`，以降低生成提交信息时的延迟。
 
