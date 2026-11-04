@@ -41,3 +41,6 @@ UPDATEFLOW.md
 
 # Local design / planning artifacts (not part of the extension)
 specs/
+
+# Local agent workspace (session memory, not part of the extension)
+.workbuddy/
