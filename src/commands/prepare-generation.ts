@@ -5,7 +5,8 @@ import {
   DEFAULT_MAX_DIFF_CHARS,
   DEFAULT_MAX_UNTRACKED_FILES,
 } from '../types';
-import { collectStageablePaths } from '../git';
+import { collectStageablePaths, getGitPath } from '../git';
+import { createGitRunner } from '../git-exec';
 import { getOptimizedDiff } from '../diff';
 import { planDiffSource } from '../flow/diff-source';
 import { readStagedSnapshot } from '../git-staged-snapshot';
@@ -23,6 +24,8 @@ export interface PreparedGeneration {
   stagedSnapshot?: StagedSnapshot;
   /** Unstaged / untracked files left out of a staged-only generate (for post-commit tip). */
   remainingUnstagedCount: number;
+  /** Files staged automatically by Auto Commit (for post-commit tip). */
+  autoStagedCount: number;
 }
 
 export async function prepareGeneration(
@@ -42,6 +45,7 @@ export async function prepareGeneration(
 
   let useWorkingTreeDiff = false;
   let remainingUnstagedCount = 0;
+  let autoStagedCount = 0;
   switch (plan.action) {
     case 'abort_no_changes':
       showStatusMessage(`$(circle-slash) ${t('noChangesDetected')}`, LONG_STATUS_MESSAGE_TIMEOUT_MS);
@@ -61,6 +65,12 @@ export async function prepareGeneration(
       }
       await repository.add(stagePaths);
       hasStaged = true;
+      autoStagedCount = stagePaths.length;
+      logInfo(
+        `Auto-staged ${stagePaths.length} file(s):\n${stagePaths
+          .map((stagePath) => `  ${vscode.workspace.asRelativePath(stagePath, false)}`)
+          .join('\n')}`
+      );
       break;
     }
     case 'confirm_working_tree':
@@ -82,7 +92,7 @@ export async function prepareGeneration(
       + repository.state.untrackedChanges.length;
   }
   const stagedSnapshot = config.autoCommit && diffUsesStaged
-    ? await readStagedSnapshot(repository.rootUri.fsPath)
+    ? await readStagedSnapshot(repository.rootUri.fsPath, createGitRunner(getGitPath()))
     : undefined;
   const result = await getOptimizedDiff(
     repository,
@@ -108,6 +118,7 @@ export async function prepareGeneration(
     intent: repository.inputBox.value.trim(),
     stagedSnapshot,
     remainingUnstagedCount: diffUsesStaged ? remainingUnstagedCount : 0,
+    autoStagedCount,
   };
 }
 

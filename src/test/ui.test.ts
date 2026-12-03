@@ -131,6 +131,18 @@ describe('createStreamingSink', () => {
     assert.strictEqual(sink.buffered, 'hello world');
     assert.deepStrictEqual(reports, []);
   });
+
+  it('should not concatenate attempts after reset', () => {
+    const inputBox = { value: '' };
+    const sink = createStreamingSink({ report: () => undefined }, inputBox);
+
+    sink.push('feat: partial');
+    sink.reset();
+    assert.strictEqual(inputBox.value, '');
+    sink.push('fix: retry');
+    assert.strictEqual(sink.buffered, 'fix: retry');
+    assert.strictEqual(inputBox.value, 'fix: retry');
+  });
 });
 
 describe('restoreIntent', () => {

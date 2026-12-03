@@ -35,6 +35,7 @@ scripts/*
 !scripts/run-with-publisher.mjs
 !scripts/clean-vscode-test.mjs
 !scripts/run-electron-tests.mjs
+!scripts/sync-provider-docs.mjs
 
 # Maintainer-only release checklist (keep local, do not publish)
 UPDATEFLOW.md

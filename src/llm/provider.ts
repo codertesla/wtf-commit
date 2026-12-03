@@ -36,6 +36,7 @@ export async function callLLM(input: LlmCallInput): Promise<string> {
       }
       logInfo(`Retrying LLM request (attempt ${attempt + 1}/${MAX_RETRIES + 1}) after ${retryDelayMs}ms...`);
       await sleep(retryDelayMs, input.token);
+      input.onStreamReset?.();
     }
 
     try {
@@ -46,6 +47,10 @@ export async function callLLM(input: LlmCallInput): Promise<string> {
       return await callLLMOnce(input, remainingMs);
     } catch (error) {
       if (!(error instanceof RequestFailure) || !shouldRetry(error)) {
+        throw error;
+      }
+      // A capped wait shorter than the server's Retry-After would just hit the limit again.
+      if (error.retryAfterMs !== undefined && error.retryAfterMs > MAX_RETRY_DELAY_MS) {
         throw error;
       }
       lastError = error;
@@ -80,6 +85,7 @@ async function callLLMOnce(input: LlmCallInput, effectiveTimeout: number): Promi
         throw error;
       }
       logInfo('Streaming response contained no parsable content. Retrying without streaming...');
+      input.onStreamReset?.();
     }
 
     const remainingMs = effectiveTimeout - (Date.now() - startedAt);
@@ -259,7 +265,7 @@ function shouldRetry(error: RequestFailure): boolean {
 
 function computeRetryDelay(attempt: number, retryAfterMs?: number): number {
   if (retryAfterMs !== undefined && retryAfterMs > 0) {
-    return Math.min(retryAfterMs, MAX_RETRY_DELAY_MS);
+    return retryAfterMs;
   }
   const capped = Math.min(BASE_RETRY_DELAY_MS * Math.pow(2, attempt - 1), MAX_RETRY_DELAY_MS);
   const half = Math.floor(capped / 2);

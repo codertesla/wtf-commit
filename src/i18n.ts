@@ -13,6 +13,7 @@ export type MessageKey =
   | 'pushSuccessful'
   | 'commitSuccessful'
   | 'commitSuccessfulUnstagedRemain'
+  | 'commitSuccessfulAutoStaged'
   | 'autoPushSkipped'
   | 'autoPushNeedsAutoCommit'
   | 'enableAutoCommit'
@@ -109,6 +110,7 @@ const en: Dictionary = {
   pushSuccessful: 'Push successful.',
   commitSuccessful: 'Commit successful.',
   commitSuccessfulUnstagedRemain: 'Commit successful. {count} unstaged file(s) left untouched.',
+  commitSuccessfulAutoStaged: 'Commit successful. Auto-staged {count} file(s), including untracked ones (see Output for the list).',
   autoPushSkipped: 'Auto Push skipped. Commit is local only.',
   autoPushNeedsAutoCommit:
     'Commit message is ready in Source Control. Auto Push was skipped because Auto Commit is off. Enable Auto Commit so push can run after generate?',
@@ -215,6 +217,7 @@ const zh: Dictionary = {
   pushSuccessful: '推送成功。',
   commitSuccessful: '提交成功。',
   commitSuccessfulUnstagedRemain: '提交成功。另有 {count} 个未暂存文件未纳入本次提交。',
+  commitSuccessfulAutoStaged: '提交成功。已自动暂存 {count} 个文件（含未跟踪文件，清单见输出面板）。',
   autoPushSkipped: '已跳过 Auto Push，提交仅保留在本地。',
   autoPushNeedsAutoCommit:
     '提交信息已就绪于源代码管理。因未开启 Auto Commit，已跳过 Auto Push。是否开启 Auto Commit，以便生成后自动推送？',

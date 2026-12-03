@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import * as path from 'node:path';
-import { type GitExtension, type Repository, type RepositoryState } from './types';
+import { type API, type GitExtension, type Repository, type RepositoryState } from './types';
 import { t } from './i18n';
 
 const LAST_REPO_STATE_KEY = 'wtfCommit.lastRepoPath';
@@ -9,16 +9,32 @@ function getActiveRepositoryState(contextLike: { globalState: { get<T>(key: stri
   return contextLike.globalState.get<string>(LAST_REPO_STATE_KEY);
 }
 
-export async function resolveRepository(context?: vscode.ExtensionContext): Promise<Repository | null> {
+export async function getGitApi(): Promise<API | undefined> {
   const gitExtension = vscode.extensions.getExtension<GitExtension>('vscode.git');
   if (!gitExtension) {
+    return undefined;
+  }
+  return gitExtension.isActive
+    ? gitExtension.exports.getAPI(1)
+    : (await gitExtension.activate()).getAPI(1);
+}
+
+/** Git binary resolved by the built-in Git extension (honors `git.path`). */
+export function getGitPath(): string {
+  const gitExtension = vscode.extensions.getExtension<GitExtension>('vscode.git');
+  try {
+    return gitExtension?.isActive ? gitExtension.exports.getAPI(1).git.path || 'git' : 'git';
+  } catch {
+    return 'git';
+  }
+}
+
+export async function resolveRepository(context?: vscode.ExtensionContext): Promise<Repository | null> {
+  const git = await getGitApi();
+  if (!git) {
     vscode.window.showErrorMessage(t('gitExtensionMissing'));
     return null;
   }
-
-  const git = gitExtension.isActive
-    ? gitExtension.exports.getAPI(1)
-    : (await gitExtension.activate()).getAPI(1);
 
   if (git.repositories.length === 0) {
     vscode.window.showErrorMessage(t('noGitRepo'));

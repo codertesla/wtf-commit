@@ -1,30 +1,16 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
-import { createStagedSnapshotFromGitOutputs, type StagedSnapshot } from './staged-snapshot';
+import { createGitRunner, type GitCommandRunner } from './git-exec';
+import { createStagedSnapshot, type StagedSnapshot } from './staged-snapshot';
 
-const execFileAsync = promisify(execFile);
-
-export interface GitCommandRunner {
-  (cwd: string, args: string[]): Promise<string>;
-}
+/**
+ * Fingerprint the index from authoritative git output, independent of VS Code
+ * Git UI refresh timing. Raw output carries full blob ids, so any content,
+ * mode or membership change alters the hash without materializing the patch.
+ */
+export const STAGED_SNAPSHOT_GIT_ARGS = ['diff', '--cached', '--raw', '-z', '--no-abbrev', '--no-renames'];
 
 export async function readStagedSnapshot(
   repositoryPath: string,
-  runGit: GitCommandRunner = runGitCommand
+  runGit: GitCommandRunner = createGitRunner()
 ): Promise<StagedSnapshot> {
-  const [nameStatus, stagedDiff] = await Promise.all([
-    runGit(repositoryPath, ['diff', '--cached', '--name-status', '-z']),
-    runGit(repositoryPath, ['diff', '--cached', '--no-ext-diff']),
-  ]);
-  return createStagedSnapshotFromGitOutputs(nameStatus, stagedDiff);
-}
-
-async function runGitCommand(cwd: string, args: string[]): Promise<string> {
-  const { stdout } = await execFileAsync('git', args, {
-    cwd,
-    encoding: 'utf8',
-    windowsHide: true,
-    maxBuffer: 20 * 1024 * 1024,
-  });
-  return stdout;
+  return createStagedSnapshot(await runGit(repositoryPath, STAGED_SNAPSHOT_GIT_ARGS));
 }

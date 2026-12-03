@@ -1,10 +1,10 @@
 import * as assert from 'node:assert';
 import { describe, it } from 'mocha';
 import { executeGenerationWorkflow } from '../flow/generation-workflow';
-import { createStagedSnapshotFromGitOutputs } from '../staged-snapshot';
+import { createStagedSnapshot } from '../staged-snapshot';
 
 describe('executeGenerationWorkflow integration', () => {
-  const snapshot = createStagedSnapshotFromGitOutputs('M\0src/a.ts\0', 'diff-a');
+  const snapshot = createStagedSnapshot('raw-a');
 
   it('generates, locally repairs, verifies the index, and commits', async () => {
     const previews: string[] = [];
@@ -15,7 +15,6 @@ describe('executeGenerationWorkflow integration', () => {
         generate: async () => 'fix(parser)：handle quoted paths',
         resolveIssues: async () => { throw new Error('local repair should resolve the issue'); },
         setMessage: (message) => previews.push(message),
-        confirmCommit: async () => true,
         readSnapshot: async () => snapshot,
         commit: async (message) => { commits.push(message); },
       }
@@ -33,8 +32,7 @@ describe('executeGenerationWorkflow integration', () => {
         generate: async () => 'fix: update parser',
         resolveIssues: async (message) => message,
         setMessage: () => undefined,
-        confirmCommit: async () => true,
-        readSnapshot: async () => createStagedSnapshotFromGitOutputs('M\0src/a.ts\0', 'diff-b'),
+        readSnapshot: async () => createStagedSnapshot('raw-b'),
         commit: async () => { committed = true; },
       }
     );
@@ -52,7 +50,6 @@ describe('executeGenerationWorkflow integration', () => {
           return 'fix(parser): update behavior';
         },
         setMessage: () => undefined,
-        confirmCommit: async () => true,
         readSnapshot: async () => snapshot,
         commit: async () => undefined,
       }
@@ -67,7 +64,6 @@ describe('executeGenerationWorkflow integration', () => {
         generate: async () => 'docs: update guide',
         resolveIssues: async (message) => message,
         setMessage: () => undefined,
-        confirmCommit: async () => { throw new Error('must not confirm'); },
         readSnapshot: async () => { throw new Error('must not read the index'); },
         commit: async () => { throw new Error('must not commit'); },
       }

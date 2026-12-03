@@ -9,7 +9,8 @@ import {
 import { asProviderName, getSecretKeyName } from '../config';
 import { maskApiKey, validateApiKeyInput } from '../ui';
 import { setUiLanguage, t, getUiLanguage, asUiLanguage } from '../i18n';
-import { getErrorMessage, logError } from '../prompt';
+import { getErrorMessage } from '../errors';
+import { logError } from '../log';
 import { LONG_STATUS_MESSAGE_TIMEOUT_MS, showStatusMessage } from '../status';
 
 export async function runSetApiKey(context: vscode.ExtensionContext): Promise<void> {

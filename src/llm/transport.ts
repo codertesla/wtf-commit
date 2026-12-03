@@ -1,6 +1,7 @@
 import * as http from 'node:http';
 import * as https from 'node:https';
 import type { IncomingHttpHeaders } from 'node:http';
+import { StringDecoder } from 'node:string_decoder';
 
 const DEFAULT_MAX_RESPONSE_BYTES = 256 * 1024;
 const DEFAULT_MAX_ERROR_BYTES = 16 * 1024;
@@ -50,11 +51,15 @@ export function postSse(
         return;
       }
 
+      // Decode across chunk boundaries so multi-byte UTF-8 (CJK, emoji) split
+      // between TCP packets is not turned into U+FFFD.
+      const decoder = new StringDecoder('utf8');
       let buffer = '';
       let totalBytes = 0;
       response.on('data', (chunk: Buffer | string) => {
-        const text = Buffer.isBuffer(chunk) ? chunk.toString('utf8') : chunk;
-        totalBytes += Buffer.byteLength(text);
+        const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        totalBytes += bytes.length;
+        const text = decoder.write(bytes);
         if (totalBytes > DEFAULT_MAX_RESPONSE_BYTES) {
           response.destroy(new Error('SSE response exceeded the response limit.'));
           return;
@@ -71,6 +76,7 @@ export function postSse(
         }
       });
       response.on('end', () => {
+        buffer += decoder.end();
         if (buffer.trim()) {
           consumeSseLine(buffer, onData);
         }

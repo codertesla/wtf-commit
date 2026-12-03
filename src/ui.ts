@@ -11,6 +11,8 @@ export interface InputBoxLike {
 
 export interface StreamingSink {
   push(chunk: string): void;
+  /** Drop streamed text (e.g. before a retry) so attempts do not concatenate. */
+  reset(): void;
   flush(): void;
   /** Current buffered content (mainly for tests). */
   readonly buffered: string;
@@ -49,6 +51,12 @@ export function createStreamingSink(
       buffered += chunk;
       if (inputBox) {
         inputBox.value = previewStreamText(buffered);
+      }
+    },
+    reset() {
+      buffered = '';
+      if (inputBox) {
+        inputBox.value = '';
       }
     },
     flush() {

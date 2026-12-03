@@ -42,6 +42,7 @@ const allowedFiles = new Set([
   'out/status.js',
   'out/staged-snapshot.js',
   'out/git-staged-snapshot.js',
+  'out/git-exec.js',
   'out/flow/diff-source.js',
   'out/flow/generation-workflow.js',
   'out/commands/auto-push.js',

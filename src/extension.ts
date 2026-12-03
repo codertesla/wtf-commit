@@ -1,11 +1,12 @@
 import * as vscode from 'vscode';
-import { PROVIDER_NAMES, PROVIDER_API_KEY_URLS, DEFAULT_PROVIDER } from './types';
+import { PROVIDER_NAMES, PROVIDER_API_KEY_URLS, DEFAULT_PROVIDER, type API } from './types';
 import { getSecretKeyName } from './config';
 import { setUiLanguage, t, asUiLanguage, type UiLanguage } from './i18n';
 import { logInfo, logError, setOutputChannel } from './log';
 import { runGenerate } from './commands/generate';
 import { runSetApiKey } from './commands/set-api-key';
 import { migrateLegacySettings } from './settings-migrate';
+import { getGitApi } from './git';
 
 export function activate(context: vscode.ExtensionContext) {
   const outputChannel = vscode.window.createOutputChannel('WTF Commit');
@@ -33,17 +34,31 @@ export function activate(context: vscode.ExtensionContext) {
   };
   syncUiLanguage();
 
+  // Activated on startup so the button and first-use guidance appear before the
+  // first command; only show the button when a Git repository is open.
+  let gitApi: API | undefined;
   const updateStatusBarVisibility = (): void => {
     const show = vscode.workspace
       .getConfiguration('wtfCommit')
       .get<boolean>('showStatusBarItem', true);
-    if (show) {
+    if (show && (gitApi?.repositories.length ?? 0) > 0) {
       statusBarItem.show();
     } else {
       statusBarItem.hide();
     }
   };
-  updateStatusBarVisibility();
+  getGitApi()
+    .then((api) => {
+      gitApi = api;
+      if (api) {
+        context.subscriptions.push(
+          api.onDidOpenRepository(updateStatusBarVisibility),
+          api.onDidCloseRepository(updateStatusBarVisibility)
+        );
+      }
+      updateStatusBarVisibility();
+    })
+    .catch((error) => logError('Failed to read Git repositories for the status bar', error));
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('wtfCommit.showStatusBarItem')) {

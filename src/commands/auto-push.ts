@@ -1,14 +1,12 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import * as vscode from 'vscode';
 import type { Repository } from '../types';
 import { getGitCommandError } from '../errors';
+import { createGitRunner } from '../git-exec';
+import { getGitPath } from '../git';
 import { logError, logInfo } from '../log';
 import { classifyPushFailure, formatPushFailureMessage } from '../push-failure';
 import { t } from '../i18n';
 import { LONG_STATUS_MESSAGE_TIMEOUT_MS, showStatusMessage } from '../status';
-
-const execFileAsync = promisify(execFile);
 
 export async function runAutoPush(
   repository: Repository,
@@ -69,7 +67,8 @@ async function handlePushFailure(repository: Repository, error: unknown): Promis
   }
   const undoLabel = t('undoCommit');
   if (await vscode.window.showErrorMessage(message, undoLabel) === undoLabel) {
-    await vscode.commands.executeCommand('git.undoCommit');
+    // Pass the repository root so multi-root workspaces undo in the right repo.
+    await vscode.commands.executeCommand('git.undoCommit', repository.rootUri);
   }
 }
 
@@ -81,15 +80,9 @@ async function verifyUpstreamMatchesHead(repositoryPath: string): Promise<boolea
 
 async function runGitCommand(repositoryPath: string, args: string[]): Promise<string | undefined> {
   try {
-    const { stdout } = await execFileAsync('git', args, {
-      cwd: repositoryPath,
-      encoding: 'utf8',
-      windowsHide: true,
-    });
-    return stdout.trim();
+    return (await createGitRunner(getGitPath())(repositoryPath, args)).trim();
   } catch (error) {
     logError(`Failed to run git ${args.join(' ')} during push verification`, error);
     return undefined;
   }
 }
-

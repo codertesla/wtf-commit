@@ -4,7 +4,7 @@ import {
   type RepositoryState,
   type Change,
   GitStatus,
-  MAX_UNTRACKED_FILE_BYTES,
+  DEFAULT_MAX_UNTRACKED_FILE_BYTES,
   DEFAULT_UNTRACKED_PREVIEW_LINES,
   DEFAULT_MAX_UNTRACKED_FILES,
   DEFAULT_MAX_DIFF_CHARS,
@@ -37,13 +37,7 @@ export async function getOptimizedDiff(
   ignorePatterns: ReadonlyArray<string> = [],
   limits: DiffLimits = DEFAULT_DIFF_LIMITS
 ): Promise<OptimizedDiffResult> {
-  let diff = '';
-
-  if (hasStagedChanges) {
-    diff = await repository.diff(true);
-  } else {
-    diff = await repository.diff(false);
-  }
+  let diff = await repository.diff(hasStagedChanges);
 
   const untrackedCap = Math.max(0, limits.maxUntrackedFiles);
   const shouldIncludeUntrackedChanges = !hasStagedChanges && untrackedCap > 0;
@@ -110,7 +104,7 @@ async function buildUntrackedPatch(uri: vscode.Uri, ignorePatterns: ReadonlyArra
     }
 
     const stats = await vscode.workspace.fs.stat(uri);
-    if (stats.size > MAX_UNTRACKED_FILE_BYTES) {
+    if (stats.size > DEFAULT_MAX_UNTRACKED_FILE_BYTES) {
       return buildNewFileMetadataPatch(relativePath, `large file (${stats.size} bytes)`);
     }
 

@@ -408,6 +408,39 @@ describe('Gemini Interactions API', () => {
       await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
     }
   });
+
+  it('should not auto-retry when Retry-After exceeds the retry delay cap', async () => {
+    let requestCount = 0;
+    const server = http.createServer((_request, response) => {
+      requestCount += 1;
+      response.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '30' });
+      response.end('{"error":"rate limited"}');
+    });
+
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      await assert.rejects(
+        callLLM({
+          provider: 'OpenAI',
+          endpoint: `http://127.0.0.1:${address.port}/chat/completions`,
+          apiKey: 'test-key',
+          model: 'test-model',
+          systemPrompt: 'Return a commit message.',
+          diff: 'diff --git a/a.ts b/a.ts',
+          token: cancellationToken,
+          timeoutMs: 5_000,
+        }),
+        (error: unknown) => error instanceof RequestFailure
+          && error.code === 'rate_limit'
+          && error.retryAfterMs === 30_000
+      );
+      assert.strictEqual(requestCount, 1);
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    }
+  });
 });
 
 describe('Thinking-capable providers', () => {
@@ -630,8 +663,42 @@ describe('Thinking-capable providers', () => {
     }
   });
 
+  it('should decode multi-byte UTF-8 characters split across SSE chunks', async () => {
+    const payload = Buffer.from('data: {"choices":[{"delta":{"content":"fix: 修复中文乱码"}}]}\n\n', 'utf8');
+    const splitAt = payload.indexOf(Buffer.from('修', 'utf8')) + 1;
+    const server = http.createServer((_request, response) => {
+      response.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      response.write(payload.subarray(0, splitAt));
+      setTimeout(() => response.end(payload.subarray(splitAt)), 20);
+    });
+
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      const chunks: string[] = [];
+      const result = await callLLM({
+        provider: 'OpenAI',
+        endpoint: `http://127.0.0.1:${address.port}/chat/completions`,
+        apiKey: 'test-key',
+        model: 'test-model',
+        systemPrompt: 'Return a commit message.',
+        diff: 'diff --git a/a.ts b/a.ts',
+        token: cancellationToken,
+        timeoutMs: 1_000,
+        onStream: (chunk) => chunks.push(chunk),
+      });
+
+      assert.strictEqual(result, 'fix: 修复中文乱码');
+      assert.ok(!chunks.join('').includes('\uFFFD'));
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    }
+  });
+
   it('should fall back to non-streaming when a stream has no parsable content', async () => {
     let requestCount = 0;
+    let resetCount = 0;
     const requestBodies: Array<{ stream?: boolean }> = [];
     const server = http.createServer((request, response) => {
       let requestBody = '';
@@ -671,9 +738,11 @@ describe('Thinking-capable providers', () => {
         token: cancellationToken,
         timeoutMs: 1_000,
         onStream: () => undefined,
+        onStreamReset: () => { resetCount += 1; },
       });
 
       assert.strictEqual(result, 'fix: recover without streaming');
+      assert.strictEqual(resetCount, 1);
       assert.strictEqual(requestCount, 2);
       assert.strictEqual(requestBodies[0].stream, true);
       assert.strictEqual(requestBodies[1].stream, undefined);

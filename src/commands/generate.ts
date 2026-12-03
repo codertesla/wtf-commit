@@ -1,12 +1,13 @@
 import * as vscode from 'vscode';
 import {
-  type ProviderName,
+  type LlmCallInput,
   RequestFailure,
   DEFAULT_TIMEOUT_MS,
   type Repository,
 } from '../types';
 import { readExtensionConfig, getSecretKeyName } from '../config';
-import { resolveRepository } from '../git';
+import { getGitPath, resolveRepository } from '../git';
+import { createGitRunner } from '../git-exec';
 import { IncompleteProviderConfigError } from '../provider-config';
 import { buildProviderEndpoint, callLLM } from '../llm/provider';
 import { runAutoPush } from './auto-push';
@@ -27,10 +28,9 @@ import {
   normalizeCommitMessage,
   findConventionalCommitIssues,
   type ConventionalCommitIssue,
-  getErrorMessage,
-  logInfo,
-  logError,
 } from '../prompt';
+import { getErrorMessage } from '../errors';
+import { logError, logInfo } from '../log';
 
 export async function runGenerate(context: vscode.ExtensionContext): Promise<void> {
   if (!generateLock.tryAcquire()) {
@@ -62,36 +62,35 @@ export async function runGenerate(context: vscode.ExtensionContext): Promise<voi
     if (!prepared) {
       return;
     }
-    const { diff, intent, stagedSnapshot, remainingUnstagedCount } = prepared;
+    const { diff, intent, stagedSnapshot, remainingUnstagedCount, autoStagedCount } = prepared;
     intentForRestore = intent;
 
     // Clear the input box so the streaming preview starts from a clean slate.
     repository.inputBox.value = '';
 
+    const llm: LlmContext = {
+      provider: config.provider,
+      endpoint,
+      apiKey,
+      model: config.model,
+      systemPrompt: config.systemPrompt,
+      diff,
+      intent,
+    };
+    const runGit = createGitRunner(getGitPath());
     const workflowResult = await executeGenerationWorkflow(
       { diff, intent, autoCommit: config.autoCommit, expectedSnapshot: stagedSnapshot },
       {
-        generate: () => generateCommitMessage(
-          {
-            provider: config.provider,
-            endpoint,
-            apiKey,
-            model: config.model,
-            systemPrompt: config.systemPrompt,
-            diff,
-            intent,
-          },
-          repository.inputBox
-        ),
+        generate: () => streamCompletion(t('generatingProgress'), llm, repository.inputBox),
         resolveIssues: (message, issues) => resolveCommitIssues(
-          { message, issues, provider: config.provider, endpoint, apiKey, model: config.model,
-            systemPrompt: config.systemPrompt, diff, intent },
+          llm,
+          message,
+          issues,
           repository.inputBox,
           () => { retryRequested = true; }
         ),
         setMessage: (message) => { repository.inputBox.value = message; },
-        confirmCommit: async () => true,
-        readSnapshot: () => readStagedSnapshot(repository.rootUri.fsPath),
+        readSnapshot: () => readStagedSnapshot(repository.rootUri.fsPath, runGit),
         commit: (message) => repository.commit(message),
         onLocalRepair: () => logInfo('Applied local Conventional Commits repair.'),
       }
@@ -106,22 +105,8 @@ export async function runGenerate(context: vscode.ExtensionContext): Promise<voi
       return;
     }
     if (workflowResult.status === 'message_ready') {
+      // autoPush without autoCommit is reported once from extension.ts on activation/config change.
       await vscode.commands.executeCommand('workbench.view.scm');
-      if (config.autoPush) {
-        const fixAction = await vscode.window.showWarningMessage(
-          t('autoPushNeedsAutoCommit'),
-          t('enableAutoCommit'),
-          t('openSettings')
-        );
-        if (fixAction === t('enableAutoCommit')) {
-          await vscode.workspace.getConfiguration('wtfCommit')
-            .update('autoCommit', true, vscode.ConfigurationTarget.Global);
-        } else if (fixAction === t('openSettings')) {
-          void vscode.commands.executeCommand('workbench.action.openSettings', 'wtfCommit');
-        }
-        return;
-      }
-
       showStatusMessage(
         `$(sparkle) [${config.provider}] ${t('messageReadyInScm')}`,
         LONG_STATUS_MESSAGE_TIMEOUT_MS
@@ -137,8 +122,12 @@ export async function runGenerate(context: vscode.ExtensionContext): Promise<voi
       }
       return;
     }
-    const normalizedCommitMessage = workflowResult.message;
-    if (remainingUnstagedCount > 0) {
+    if (autoStagedCount > 0) {
+      showStatusMessage(
+        `$(check) ${t('commitSuccessfulAutoStaged', { count: autoStagedCount })}`,
+        LONG_STATUS_MESSAGE_TIMEOUT_MS
+      );
+    } else if (remainingUnstagedCount > 0) {
       showStatusMessage(
         `$(check) ${t('commitSuccessfulUnstagedRemain', { count: remainingUnstagedCount })}`,
         LONG_STATUS_MESSAGE_TIMEOUT_MS
@@ -148,7 +137,7 @@ export async function runGenerate(context: vscode.ExtensionContext): Promise<voi
     }
 
     if (config.autoPush) {
-      await runAutoPush(repository, normalizedCommitMessage, config.confirmAutoPush);
+      await runAutoPush(repository, workflowResult.message, config.confirmAutoPush);
     }
   } catch (error) {
     if (error instanceof IncompleteProviderConfigError) {
@@ -184,46 +173,39 @@ export async function runGenerate(context: vscode.ExtensionContext): Promise<voi
   }
 }
 
+/** Provider and prompt context shared by generation and repair requests. */
+type LlmContext = Pick<
+  LlmCallInput,
+  'provider' | 'endpoint' | 'apiKey' | 'model' | 'systemPrompt' | 'diff' | 'intent'
+>;
+
 async function resolveCommitIssues(
-  input: {
-    message: string;
-    issues: ConventionalCommitIssue[];
-    provider: ProviderName;
-    endpoint: string;
-    apiKey: string;
-    model: string;
-    systemPrompt: string;
-    diff: string;
-    intent: string;
-  },
+  llm: LlmContext,
+  message: string,
+  issues: ConventionalCommitIssue[],
   inputBox?: { value: string },
   onRetry?: () => void
 ): Promise<string | undefined> {
-  const issueSummary = input.issues.map((issue) => issue.message).join(' ');
+  const issueSummary = issues.map((issue) => issue.message).join(' ');
   logInfo(`Commit message needs adjustment (${issueSummary}); attempting AI repair.`);
   showStatusMessage(`$(tools) ${t('autoRepairing')}`, STATUS_MESSAGE_TIMEOUT_MS);
 
   try {
-    const repaired = await repairCommitMessage(
+    const repaired = await streamCompletion(
+      t('repairingProgress'),
       {
-        provider: input.provider,
-        endpoint: input.endpoint,
-        apiKey: input.apiKey,
-        model: input.model,
-        systemPrompt: input.systemPrompt,
-        diff: input.diff,
-        intent: input.intent,
-        repairMessage: input.message,
-        repairReason: input.issues.map((issue) => issue.repairReason).join('\n'),
+        ...llm,
+        repairMessage: message,
+        repairReason: issues.map((issue) => issue.repairReason).join('\n'),
       },
       inputBox
     );
     if (!repaired || !normalizeCommitMessage(repaired)) {
       if (inputBox) {
-        inputBox.value = input.message;
+        inputBox.value = message;
       }
       showStatusMessage(`$(warning) ${t('repairFailedOriginalKept')}`, LONG_STATUS_MESSAGE_TIMEOUT_MS);
-      return input.message;
+      return message;
     }
     const remainingIssues = findConventionalCommitIssues(normalizeCommitMessage(repaired));
     if (remainingIssues.length > 0) {
@@ -241,7 +223,7 @@ async function resolveCommitIssues(
       throw error;
     }
     if (inputBox) {
-      inputBox.value = input.message;
+      inputBox.value = message;
     }
     if (error.code !== 'cancelled') {
       const action = await handleRequestFailure(error);
@@ -251,28 +233,18 @@ async function resolveCommitIssues(
       }
     }
     showStatusMessage(`$(warning) ${t('repairFailedOriginalKept')}`, LONG_STATUS_MESSAGE_TIMEOUT_MS);
-    return input.message;
+    return message;
   }
 }
 
-async function generateCommitMessage(
-  input: {
-    provider: ProviderName;
-    endpoint: string;
-    apiKey: string;
-    model: string;
-    systemPrompt: string;
-    diff: string;
-    intent?: string;
-  },
+/** Runs one cancellable LLM request, streaming the preview into the SCM input box. */
+async function streamCompletion(
+  title: string,
+  input: LlmContext & Pick<LlmCallInput, 'repairMessage' | 'repairReason'>,
   inputBox?: { value: string }
 ): Promise<string | undefined> {
   return vscode.window.withProgress(
-    {
-      location: vscode.ProgressLocation.Notification,
-      title: t('generatingProgress'),
-      cancellable: true,
-    },
+    { location: vscode.ProgressLocation.Notification, title, cancellable: true },
     async (progress, token) => {
       const sink = createStreamingSink(progress, inputBox);
       return callLLM({
@@ -280,38 +252,7 @@ async function generateCommitMessage(
         token,
         timeoutMs: DEFAULT_TIMEOUT_MS,
         onStream: (chunk) => sink.push(chunk),
-      }).finally(() => sink.flush());
-    }
-  );
-}
-
-async function repairCommitMessage(
-  input: {
-    provider: ProviderName;
-    endpoint: string;
-    apiKey: string;
-    model: string;
-    systemPrompt: string;
-    diff: string;
-    intent?: string;
-    repairMessage: string;
-    repairReason?: string;
-  },
-  inputBox?: { value: string }
-): Promise<string | undefined> {
-  return vscode.window.withProgress(
-    {
-      location: vscode.ProgressLocation.Notification,
-      title: t('repairingProgress'),
-      cancellable: true,
-    },
-    async (progress, token) => {
-      const sink = createStreamingSink(progress, inputBox);
-      return callLLM({
-        ...input,
-        token,
-        timeoutMs: DEFAULT_TIMEOUT_MS,
-        onStream: (chunk) => sink.push(chunk),
+        onStreamReset: () => sink.reset(),
       }).finally(() => sink.flush());
     }
   );

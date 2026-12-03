@@ -1,9 +1,9 @@
 import * as path from 'path';
 import {
-  MAX_DIFF_FILE_CHARS,
-  MAX_PARTIAL_DIFF_CHARS,
+  DEFAULT_MAX_DIFF_FILE_CHARS,
+  DEFAULT_MAX_PARTIAL_DIFF_CHARS,
   DEFAULT_UNTRACKED_PREVIEW_LINES,
-  MAX_SUMMARY_DIRS,
+  DEFAULT_MAX_SUMMARY_DIRS,
   DEFAULT_COMPACT_FILE_THRESHOLD,
   DEFAULT_COMPACT_HUNK_LINES,
   DEFAULT_SUMMARY_HUNK_LINES,
@@ -83,7 +83,7 @@ export function hardCapDiffText(text: string, maxChars: number): string {
 }
 
 function buildLargeDiffSummary(diff: string, changes: SummarizedChange[], maxDiffChars: number): string {
-  const partialBudget = Math.min(MAX_PARTIAL_DIFF_CHARS, Math.max(800, Math.floor(maxDiffChars / 5)));
+  const partialBudget = Math.min(DEFAULT_MAX_PARTIAL_DIFF_CHARS, Math.max(800, Math.floor(maxDiffChars / 5)));
   if (changes.length === 0) {
     return `${diff.substring(0, partialBudget)}\n... (truncated)`;
   }
@@ -101,7 +101,7 @@ function buildLargeDiffSummary(diff: string, changes: SummarizedChange[], maxDif
 
   const topDirs = [...dirCounts.entries()]
     .sort((a, b) => b[1] - a[1])
-    .slice(0, MAX_SUMMARY_DIRS)
+    .slice(0, DEFAULT_MAX_SUMMARY_DIRS)
     .map(([dir, count]) => `- ${dir}: ${count} files`)
     .join('\n');
 
@@ -177,7 +177,7 @@ function optimizeDiffSection(section: string, ignorePatterns: ReadonlyArray<stri
     return compactNewFileSection(section, targetPath);
   }
 
-  if (section.length <= MAX_DIFF_FILE_CHARS) {
+  if (section.length <= DEFAULT_MAX_DIFF_FILE_CHARS) {
     return section;
   }
 
@@ -194,7 +194,7 @@ export function compactDiffSection(section: string, maxHunkLines: number): strin
     return compactNewFileSection(section, targetPath);
   }
 
-  if (section.length <= MAX_DIFF_FILE_CHARS) {
+  if (section.length <= DEFAULT_MAX_DIFF_FILE_CHARS) {
     return extractRepresentativeHunk(section, maxHunkLines);
   }
 
@@ -209,7 +209,7 @@ function compactNewFileSection(section: string, filePath: string): string {
   const lines = section.split('\n');
   const plusLines = lines.filter((line) => line.startsWith('+') && !line.startsWith('+++'));
   if (plusLines.length <= DEFAULT_UNTRACKED_PREVIEW_LINES + 1) {
-    return section.length <= MAX_DIFF_FILE_CHARS ? section : truncateDiffSection(section, filePath);
+    return section.length <= DEFAULT_MAX_DIFF_FILE_CHARS ? section : truncateDiffSection(section, filePath);
   }
 
   const headerEnd = lines.findIndex((line) => line.startsWith('@@'));
@@ -377,6 +377,6 @@ function truncateDiffSection(
     remainingHunkLines -= 1;
   }
 
-  keptLines.push(`--- [truncated: ${filePath} exceeded ${MAX_DIFF_FILE_CHARS} characters]`);
+  keptLines.push(`--- [truncated: ${filePath} exceeded ${DEFAULT_MAX_DIFF_FILE_CHARS} characters]`);
   return keptLines.join('\n');
 }

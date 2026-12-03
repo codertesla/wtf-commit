@@ -27,7 +27,6 @@ export interface GenerationWorkflowDependencies {
     issues: ConventionalCommitIssue[]
   ): Promise<string | undefined>;
   setMessage(message: string): void;
-  confirmCommit(message: string): Promise<boolean>;
   readSnapshot(): Promise<StagedSnapshot>;
   commit(message: string): Promise<void>;
   onLocalRepair?(): void;
@@ -81,10 +80,6 @@ export async function executeGenerationWorkflow(
   if (!input.expectedSnapshot) {
     throw new Error('A staged snapshot is required before automatic commit.');
   }
-  if (!(await dependencies.confirmCommit(message))) {
-    return { status: 'cancelled', message };
-  }
-
   const currentSnapshot = await dependencies.readSnapshot();
   if (!stagedSnapshotsEqual(input.expectedSnapshot, currentSnapshot)) {
     return { status: 'snapshot_changed', message };

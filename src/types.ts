@@ -19,8 +19,11 @@ export interface GitExtension {
 }
 
 export interface API {
+  readonly git: { readonly path: string };
   repositories: Repository[];
   getRepository(uri: vscode.Uri): Repository | null;
+  readonly onDidOpenRepository: vscode.Event<Repository>;
+  readonly onDidCloseRepository: vscode.Event<Repository>;
 }
 
 export interface Repository {
@@ -95,6 +98,8 @@ export interface LlmCallInput {
   token: vscode.CancellationToken;
   timeoutMs: number;
   onStream?: (chunk: string) => void;
+  /** Discard previously streamed text before a retry or non-streaming fallback. */
+  onStreamReset?: () => void;
 }
 
 export interface LlmResponse {
@@ -152,15 +157,6 @@ export const DEFAULT_COMPACT_HUNK_LINES = 25;
 export const DEFAULT_SUMMARY_HUNK_LINES = 20;
 export const DEFAULT_TRUNCATE_HUNK_LINES = 40;
 export const DEFAULT_MAX_SUMMARY_FILE_LIST = 50;
-
-export const MAX_DIFF_CHARS = DEFAULT_MAX_DIFF_CHARS;
-export const MAX_PARTIAL_DIFF_CHARS = DEFAULT_MAX_PARTIAL_DIFF_CHARS;
-export const MAX_UNTRACKED_FILE_BYTES = DEFAULT_MAX_UNTRACKED_FILE_BYTES;
-/** @deprecated Use DEFAULT_UNTRACKED_PREVIEW_LINES */
-export const MAX_UNTRACKED_FILE_LINES = DEFAULT_UNTRACKED_PREVIEW_LINES;
-export const MAX_UNTRACKED_FILES = DEFAULT_MAX_UNTRACKED_FILES;
-export const MAX_SUMMARY_DIRS = DEFAULT_MAX_SUMMARY_DIRS;
-export const MAX_DIFF_FILE_CHARS = DEFAULT_MAX_DIFF_FILE_CHARS;
 
 export const GitStatus = {
   UNTRACKED: 7,

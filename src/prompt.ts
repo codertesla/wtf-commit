@@ -175,7 +175,3 @@ function truncateSubjectLine(line: string, maxLength: number): string {
   }
   return `${prefix}${description.trimEnd()}`;
 }
-
-// Backward-compatible re-exports (prefer importing from ./errors and ./log).
-export { getErrorMessage, getGitCommandError } from './errors';
-export { logError, logInfo, setOutputChannel } from './log';
