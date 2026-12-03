@@ -70,10 +70,13 @@ Other triggers: the ✨ button in the Source Control title bar, or Command Palet
 
 > Prefer to review before committing? Turn off **Auto Commit** and the generated message stays in the input box for editing.
 
-## Latest (v1.20.3)
+## Latest (v1.21.0)
 
-- **Docs accuracy**: OpenCode Go now defaults to `/inference/go/openai/v1`, lists its **$100/mo** DeepSeek V4.1 Flash allowance on the $10 plan (4× promo retired), Gemini's free tier is noted as 15 RPM / 500 RPD, and Settings reflects OpenAI's `gpt-6-luna` default.
-- **README refresh**: Rewritten around the single-keystroke workflow, with a clear comparison table and scenario-based model guidance.
+- **No more garbled CJK / emoji while streaming**: Multi-byte characters split across network packets now decode correctly in the live preview and the final message.
+- **Ready on startup**: The status bar button and first-run guidance appear as soon as VS Code starts (button shown only when a Git repository is open).
+- **Safer Auto Commit**: Auto-staged files are counted in the success message and listed in the Output panel; the staged-change check is cheaper and works with large files. Git calls honor `git.path`.
+- **Gemini 4**: Gemini 4 models automatically use the `low` thinking level.
+- **Smarter retries**: Long `Retry-After` waits are reported instead of retried early, and retries no longer duplicate preview text.
 
 > Full history in [CHANGELOG](CHANGELOG.md).
 

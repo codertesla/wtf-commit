@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-03
+### Added
+- **Gemini 4 support**: Gemini 4 models are sent `thinking_level: "low"` (their lowest supported level) instead of `minimal`, which they reject. Earlier Gemini models keep `minimal`.
+
+### Fixed
+- **Garbled CJK / emoji in streamed messages**: SSE chunks are now decoded with a streaming UTF-8 decoder, so a multi-byte character split across network packets no longer turns into `�`.
+- **Status bar button and first-use guidance now appear on startup**: The extension activates on `onStartupFinished` instead of waiting for the first command, which also stops the welcome prompt from stacking on top of the missing-key prompt. The button is shown only while a Git repository is open.
+- **Honor `git.path`**: Staged-snapshot and push-verification git calls use the binary resolved by the built-in Git extension instead of `git` on `PATH`.
+- **Undo Commit targets the right repository** in multi-root workspaces after a failed push.
+- **No duplicated preview text on retry**: The SCM input preview is cleared before a retry or non-streaming fallback.
+- **Long `Retry-After` is respected**: A 429 asking to wait longer than the auto-retry cap is surfaced immediately instead of retrying early and hitting the limit again.
+- `pnpm test` / `pnpm package` work on a fresh clone (`scripts/sync-provider-docs.mjs` is now tracked).
+
+### Changed
+- **Cheaper, exact staged snapshot**: Auto Commit fingerprints the index with one `git diff --cached --raw -z --no-abbrev` (blob ids) instead of materializing the full staged patch, avoiding output-size limits on large staged files.
+- **Auto-staged files are reported**: When Auto Commit stages the working tree, the success message shows how many files were staged (including untracked) and the Output panel lists them.
+- The "Auto Push needs Auto Commit" warning is no longer repeated after every generation; it is shown on activation and when the settings change.
+- Gemini key note and README describe the free tier as per-project dynamic rate limits instead of a fixed 15 RPM.
+- Internal cleanup: merged duplicate generate/repair request helpers, removed the always-true commit confirmation hook, legacy constant aliases, and backward-compatible re-exports.
+
 ## [1.20.3] - 2026-11-04
 ### Changed
 - **README (EN/ZH) rewritten for positioning**: The hero headline, value table, daily-use section, and model-selection section now lead with "one keystroke, clean commits" rather than an emoji feature list. The hero table switched from an icon list to a labeled comparison (`即配即用 / 无感闭环 / 零锁自由 / 双轨额度 / 全端适配`) covering setup, pipeline, lock-in, allowance, and editor support.
