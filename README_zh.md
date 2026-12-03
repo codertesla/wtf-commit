@@ -166,7 +166,7 @@ WTF Commit 读取你的 `git diff`，即刻生成符合规范的约定式提交�
 | **OpenAI** | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
 | **OpenRouter** | [openrouter.ai/keys](https://openrouter.ai/keys) |
 
-> 其它 OpenAI 兼容 API（MiMo、GLM、Z.AI、NVIDIA NIM、中转等）：将 **Provider** 设为 **Custom**，在 Advanced 填写 **Base URL** 与 **Model**；或直接经由 **OpenRouter** 路由。
+> 其它 OpenAI 兼容 API（MiMo、GLM、Z.AI、NVIDIA NIM、中转等）：将 **Provider** 设为 **Custom**，在 Advanced 填写 **Base URL** 与 **Model**；或直接经由 **OpenRouter** 路由。需要挑选聚合/中转网关可参考 [AI 中转站介绍](https://shuita.xyz/relay)。
 
 ### 提交信息场景如何选型
 
@@ -179,11 +179,11 @@ WTF Commit 读取你的 `git diff`，即刻生成符合规范的约定式提交�
   - 适合已订阅 [OpenCode Go](https://opencode.ai/go?ref=J9E8732NMP) 的开发者。
   - 全球多节点低延迟，消耗直接计入 Go 月度额度（$10 套餐含每月 **$100** 的 DeepSeek V4.1 Flash 额度）。
 - **免费配额 · 官方接口** → **Gemini** (`gemini-3.5-flash-lite`)
-  - Google AI Studio 提供 15 RPM / 每日 500 次请求免费额度；走原生 Interactions REST API，首字响应快。
+  - Google AI Studio 提供免费额度（按项目动态限流，可在 AI Studio 控制台查看）；走原生 Interactions REST API，首字响应快。
 - **OpenAI 密钥 · 极低延迟** → **OpenAI** (`gpt-6-luna`)
   - 调用 OpenAI 官方端点并将推理强度设为 `none`，兼顾速度与低 token 消耗。
 - **私有部署 · 自由网关** → **Custom** 或 **OpenRouter**
-  - 可指向本地 Ollama、局域网服务，或通过 `openrouter/free` 零成本试跑。
+  - 可指向本地 Ollama、局域网服务，或通过 `openrouter/free` 零成本试跑；如需第三方聚合服务，也可参考 [AI 中转站介绍](https://shuita.xyz/relay)。
 
 **DeepSeek 与 OpenCode Go（同源模型）：** DeepSeek 使用 `deepseek-flash`，Go 文档标注 `deepseek-v4.1-flash`，两者均路由至 V4.1 Flash，标价一致（闲时输入 **$0.15** / 输出 **$0.60**，高峰输入 **$0.30** / 输出 **$1.20** / 百万 tokens）。Go 订阅价 **$10/月**，含 **$100/月** DeepSeek V4.1 Flash 额度（Go Plus **$40/月** → **$200/月**），约合订阅费的 10 倍等值用量（见 [Go 定价](https://opencode.ai/docs/zh-cn/go)）。未订阅且用量轻时，DeepSeek 免月租且国内直连更省心；已有 Go 订阅，提交可直接走订阅额度。
 
@@ -207,7 +207,7 @@ WTF Commit 读取你的 `git diff`，即刻生成符合规范的约定式提交�
 
 > OpenRouter 的**服务商默认**为 `openrouter/free`，受免费速率限制（约 20 RPM、每日约 50 次请求；历史充值 $10 后每日约 1,000 次），底层模型会轮换。
 
-> Gemini 通过 Google 原生 Interactions REST API（`/v1beta/interactions`）与 `x-goog-api-key` 认证，并将思考等级设为 `minimal` 以压低延迟。
+> Gemini 通过 Google 原生 Interactions REST API（`/v1beta/interactions`）与 `x-goog-api-key` 认证，并将思考等级设为 `minimal`（Gemini 4 系列自动使用 `low`）以压低延迟。
 
 > 从内置 MiMo / GLM / Z.AI / NVIDIA NIM 的旧版本升级时，扩展会自动将 Provider 迁至 **Custom**，并保留原有的 Base URL 与 Model。
 

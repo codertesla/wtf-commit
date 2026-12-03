@@ -25,7 +25,7 @@ export interface GeminiInteractionRequest {
   input: string;
   system_instruction: string;
   generation_config: {
-    thinking_level: 'minimal';
+    thinking_level: 'minimal' | 'low';
     max_output_tokens: number;
   };
   stream?: boolean;
@@ -88,6 +88,12 @@ function buildGeminiEndpoint(baseUrl: string): string {
   return `${nativeBaseUrl}/interactions`;
 }
 
+function resolveGeminiThinkingLevel(model: string): 'minimal' | 'low' {
+  // Gemini 4 models reject 'minimal'; 'low' is their lowest supported thinking level.
+  const normalized = model.trim().toLowerCase().replace(/^models\//, '');
+  return normalized.startsWith('gemini-4') ? 'low' : 'minimal';
+}
+
 export function buildRequestBody(
   input: LlmCallInput,
   systemPrompt: string,
@@ -100,7 +106,7 @@ export function buildRequestBody(
       input: userContent,
       system_instruction: systemPrompt,
       generation_config: {
-        thinking_level: 'minimal',
+        thinking_level: resolveGeminiThinkingLevel(input.model),
         max_output_tokens: MAX_OUTPUT_TOKENS,
       },
       stream: useStreaming || undefined,

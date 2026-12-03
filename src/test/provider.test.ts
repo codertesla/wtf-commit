@@ -251,6 +251,50 @@ describe('Gemini Interactions API', () => {
     }
   });
 
+  it('should use low thinking_level for Gemini 4 models', async () => {
+    let requestBody = '';
+    const server = http.createServer((request, response) => {
+      request.on('data', (chunk: Buffer) => {
+        requestBody += chunk.toString('utf8');
+      });
+      request.on('end', () => {
+        response.writeHead(200, { 'Content-Type': 'application/json' });
+        response.end(JSON.stringify({
+          steps: [{
+            type: 'model_output',
+            content: [{ type: 'text', text: 'feat: support gemini 4' }],
+          }],
+        }));
+      });
+    });
+
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      const result = await callLLM({
+        provider: 'Gemini',
+        endpoint: `http://127.0.0.1:${address.port}/v1beta/interactions`,
+        apiKey: 'gemini-key',
+        model: 'gemini-4-hydrogen',
+        systemPrompt: 'Return a commit message.',
+        diff: 'diff --git a/a.ts b/a.ts',
+        token: cancellationToken,
+        timeoutMs: 1_000,
+      });
+
+      const parsedBody = JSON.parse(requestBody) as Record<string, unknown>;
+      assert.strictEqual(result, 'feat: support gemini 4');
+      assert.strictEqual(parsedBody.model, 'gemini-4-hydrogen');
+      assert.deepStrictEqual(parsedBody.generation_config, {
+        thinking_level: 'low',
+        max_output_tokens: 512,
+      });
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    }
+  });
+
   it('should stream Gemini text deltas over SSE', async () => {
     let requestUrl = '';
     let requestBody = '';

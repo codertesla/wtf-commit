@@ -50,7 +50,7 @@ export const PROVIDER_KEY_NOTES: Partial<Record<ProviderName, { en: string; zh: 
     zh: '需要先订阅 OpenCode Go，订阅后到控制台复制 Key。',
   },
   Gemini: {
-    en: 'Google AI Studio offers a generous free tier (15 RPM) — generate your API key for free without a credit card.',
-    zh: 'Google AI Studio 提供慷慨的免费额度（15 RPM）— 无需信用卡即可免费创建 API Key。',
+    en: 'Google AI Studio offers a free tier (per-project dynamic rate limits in AI Studio) — generate your API key for free without a credit card.',
+    zh: 'Google AI Studio 提供免费额度（按项目动态限流，可在 AI Studio 查看）— 无需信用卡即可免费创建 API Key。',
   },
 };

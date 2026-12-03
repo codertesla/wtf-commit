@@ -166,7 +166,7 @@ To generate commits in another language or style (e.g. French, Cantonese, or Emo
 | **OpenAI** | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
 | **OpenRouter** | [openrouter.ai/keys](https://openrouter.ai/keys) |
 
-> Other OpenAI-compatible APIs (MiMo, GLM, Z.AI, NVIDIA NIM, proxies): set **Provider** to **Custom** and fill **Base URL** + **Model** under Advanced, or route through **OpenRouter**.
+> Other OpenAI-compatible APIs (MiMo, GLM, Z.AI, NVIDIA NIM, proxies): set **Provider** to **Custom** and fill **Base URL** + **Model** under Advanced, or route through **OpenRouter**. Looking for an aggregated relay/proxy service? See the [AI Relay Guide](https://shuita.xyz/relay).
 
 ### Choosing a model for commit messages
 
@@ -179,11 +179,11 @@ Commit generation rewards low latency and strict formatting — fast, lightweigh
   - Built for developers with an [OpenCode Go](https://opencode.ai/go?ref=J9E8732NMP) subscription.
   - Low-latency global endpoints; commits draw from your Go monthly allowance ($10 plan includes **$100/mo** Flash allowance).
 - **Free Quota · Official API** → **Gemini** (`gemini-3.5-flash-lite`)
-  - Google AI Studio offers 15 RPM / 500 requests per day free; native Interactions REST API keeps responses fast.
+  - Google AI Studio offers a free tier (per-project dynamic rate limits visible in AI Studio); native Interactions REST API keeps responses fast.
 - **OpenAI Key · Minimal Latency** → **OpenAI** (`gpt-6-luna`)
   - Official OpenAI endpoint with reasoning effort set to `none` for low token use and fast output.
 - **Self-Hosted · Custom Gateway** → **Custom** or **OpenRouter**
-  - Point to local Ollama, a LAN endpoint, or test free of charge with `openrouter/free`.
+  - Point to local Ollama, a LAN endpoint, or test free of charge with `openrouter/free`; for third-party aggregated gateways, see the [AI Relay Guide](https://shuita.xyz/relay).
 
 **DeepSeek vs. OpenCode Go (same underlying model):** DeepSeek uses `deepseek-flash`; Go lists `deepseek-v4.1-flash`. Both route to V4.1 Flash at identical list rates (off-peak: **$0.15** input / **$0.60** output; peak: **$0.30** input / **$1.20** output per 1M tokens). Go costs **$10/mo** and includes a **$100/mo** DeepSeek V4.1 Flash allowance (Go Plus **$40/mo** → **$200/mo**), roughly 10× the subscription fee in list-rate usage ([Go pricing](https://opencode.ai/docs/go)). DeepSeek requires no subscription and connects directly from mainland China; Go is subscription-only for international users, drawing commits from your existing allowance.
 
@@ -207,7 +207,7 @@ Official pricing: [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing) 
 
 > OpenRouter defaults to `openrouter/free` (rate-limited at ~20 RPM, ~50 requests/day, or ~1,000/day after a $10 credit top-up; underlying model rotates).
 
-> Gemini uses Google's native Interactions REST API (`/v1beta/interactions`) with `x-goog-api-key` and `minimal` thinking level to keep latency low.
+> Gemini uses Google's native Interactions REST API (`/v1beta/interactions`) with `x-goog-api-key` and `minimal` thinking level (`low` for Gemini 4 models) to keep latency low.
 
 > Upgrading from an older build that used MiMo / GLM / Z.AI / NVIDIA NIM: your Provider setting migrates automatically to **Custom** with Base URL and Model preserved.
 
